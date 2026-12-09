@@ -90,12 +90,11 @@ db.episodios.aggregate([
 
 // Q05. Animais que, durante o internamento, tiveram observações com
 // temperatura acima de 40 ºC, e análises pedidas nesses episódios.
-// Otimização: a pipeline original fazia $unwind dos pedidos, análises e
-// observações de todos os internamentos (produto dos três arrays) antes de
-// filtrar. Agora o $match inicial só aceita episódios com alguma temperatura
-// acima de 40 ºC (usa o índice), o $project deixa só os campos usados, as
-// observações são filtradas antes de desdobrar os pedidos e as análises, e
-// estes só são desdobrados nos episódios que ficam.
+// Otimização: a pipeline original fazia $unwind dos pedidos, análises e observações
+// de todos os internamentos (produto dos três arrays) antes de calcular o
+// máximo. Agora o $match inicial só aceita episódios com alguma temperatura
+// acima de 40 ºC (usa o índice), o máximo é calculado só com as observações,
+// e os pedidos e análises só são $unwind nos episódios que ficam.
 db.episodios.aggregate([
 	{
 		$match: {
@@ -112,11 +111,9 @@ db.episodios.aggregate([
 			'pedidos.analises.nome': 1,
 		},
 	},
-	{ $addFields: { temp_maxima: { $max: '$observacoes.temperatura' } } },
 	{ $unwind: '$observacoes' },
 	{
 		$match: {
-			'observacoes.temperatura': { $gt: 40 },
 			$expr: {
 				$gte: ['$observacoes.data_hora', '$internamento.data_hora_inicio'],
 			},
@@ -132,24 +129,29 @@ db.episodios.aggregate([
 	},
 	{
 		$group: {
-			_id: '$_id',
-			animal: { $first: '$animal' },
-			temp_maxima: { $first: '$temp_maxima' },
-			pedidos: { $first: '$pedidos' },
-		},
-	},
-	{ $unwind: { path: '$pedidos', preserveNullAndEmptyArrays: true } },
-	{ $unwind: { path: '$pedidos.analises', preserveNullAndEmptyArrays: true } },
-	{
-		$group: {
 			_id: {
 				id_animal: '$animal.id_animal',
 				animal: '$animal.nome',
 				especie: '$animal.especie',
 				id_episodio: '$_id',
-				temp_maxima: '$temp_maxima',
-				analise_pedida: '$pedidos.analises.nome',
+				pedidos: '$pedidos',
 			},
+			temp_maxima: { $max: '$observacoes.temperatura' },
+		},
+	},
+	{ $match: { temp_maxima: { $gt: 40 } } },
+	{ $unwind: { path: '$_id.pedidos', preserveNullAndEmptyArrays: true } },
+	{ $unwind: { path: '$_id.pedidos.analises', preserveNullAndEmptyArrays: true } },
+	{
+		$group: {
+			_id: {
+				id_animal: '$_id.id_animal',
+				animal: '$_id.animal',
+				especie: '$_id.especie',
+				id_episodio: '$_id.id_episodio',
+				analise_pedida: '$_id.pedidos.analises.nome',
+			},
+			temp_maxima: { $max: '$temp_maxima' },
 		},
 	},
 	{
@@ -159,7 +161,7 @@ db.episodios.aggregate([
 			animal: '$_id.animal',
 			especie: '$_id.especie',
 			id_episodio: '$_id.id_episodio',
-			temp_maxima: '$_id.temp_maxima',
+			temp_maxima: '$temp_maxima',
 			analise_pedida: '$_id.analise_pedida',
 		},
 	},

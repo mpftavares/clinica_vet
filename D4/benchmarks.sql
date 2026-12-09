@@ -53,11 +53,14 @@ SELECT ano, mes, veterinario, total, com_marcacao, urgencias
 -- Q05. Animais que, durante o internamento, tiveram observações com
 -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
 -- LEFT JOIN para listar também os episódios sem pedidos (análise a NULL).
+-- A temperatura máxima é a das observações feitas durante o internamento.
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
        (SELECT MAX(o.temperatura)
           FROM observacao AS o
-         WHERE o.id_episodio = e.id_episodio) AS temp_maxima,
+         WHERE o.id_episodio = e.id_episodio
+           AND o.data_hora >= i.data_hora_inicio
+           AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)) AS temp_maxima,
        al.nome AS analise_pedida
   FROM internamento             AS i
   JOIN episodio                 AS e  ON i.id_episodio = e.id_episodio
@@ -155,23 +158,18 @@ SELECT pm.ano, pm.mes, p.nome AS veterinario, pm.total, pm.com_marcacao,
 -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
 EXPLAIN (ANALYZE, BUFFERS)
 WITH febre AS (
-    SELECT DISTINCT i.id_episodio
+    SELECT i.id_episodio, MAX(o.temperatura) AS temp_maxima
       FROM internamento AS i
       JOIN observacao   AS o ON o.id_episodio = i.id_episodio
-     WHERE o.temperatura > 40
-       AND o.data_hora >= i.data_hora_inicio
+     WHERE o.data_hora >= i.data_hora_inicio
        AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)
-),
-maximo AS (
-    SELECT o.id_episodio, MAX(o.temperatura) AS temp_maxima
-      FROM febre      AS f
-      JOIN observacao AS o ON o.id_episodio = f.id_episodio
-     GROUP BY o.id_episodio
+     GROUP BY i.id_episodio
+    HAVING MAX(o.temperatura) > 40
 )
 SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
-       m.temp_maxima, al.nome AS analise_pedida
-  FROM maximo                   AS m
-  JOIN episodio                 AS e  ON m.id_episodio = e.id_episodio
+       f.temp_maxima, al.nome AS analise_pedida
+  FROM febre                    AS f
+  JOIN episodio                 AS e  ON f.id_episodio = e.id_episodio
   JOIN animal                   AS an ON e.id_animal = an.id_animal
   LEFT JOIN pedido_laboratorial AS pl ON pl.id_episodio = e.id_episodio
   LEFT JOIN linha_pedido        AS lp ON lp.id_pedido = pl.id_pedido
@@ -292,11 +290,14 @@ SELECT ano, mes, veterinario, total, com_marcacao, urgencias
 -- Q05. Animais que, durante o internamento, tiveram observações com
 -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
 -- LEFT JOIN para listar também os episódios sem pedidos (análise a NULL).
+-- A temperatura máxima é a das observações feitas durante o internamento.
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
        (SELECT MAX(o.temperatura)
           FROM observacao AS o
-         WHERE o.id_episodio = e.id_episodio) AS temp_maxima,
+         WHERE o.id_episodio = e.id_episodio
+           AND o.data_hora >= i.data_hora_inicio
+           AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)) AS temp_maxima,
        al.nome AS analise_pedida
   FROM internamento             AS i
   JOIN episodio                 AS e  ON i.id_episodio = e.id_episodio
@@ -393,23 +394,18 @@ SELECT pm.ano, pm.mes, p.nome AS veterinario, pm.total, pm.com_marcacao,
 -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
 EXPLAIN (ANALYZE, BUFFERS)
 WITH febre AS (
-    SELECT DISTINCT i.id_episodio
+    SELECT i.id_episodio, MAX(o.temperatura) AS temp_maxima
       FROM internamento AS i
       JOIN observacao   AS o ON o.id_episodio = i.id_episodio
-     WHERE o.temperatura > 40
-       AND o.data_hora >= i.data_hora_inicio
+     WHERE o.data_hora >= i.data_hora_inicio
        AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)
-),
-maximo AS (
-    SELECT o.id_episodio, MAX(o.temperatura) AS temp_maxima
-      FROM febre      AS f
-      JOIN observacao AS o ON o.id_episodio = f.id_episodio
-     GROUP BY o.id_episodio
+     GROUP BY i.id_episodio
+    HAVING MAX(o.temperatura) > 40
 )
 SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
-       m.temp_maxima, al.nome AS analise_pedida
-  FROM maximo                   AS m
-  JOIN episodio                 AS e  ON m.id_episodio = e.id_episodio
+       f.temp_maxima, al.nome AS analise_pedida
+  FROM febre                    AS f
+  JOIN episodio                 AS e  ON f.id_episodio = e.id_episodio
   JOIN animal                   AS an ON e.id_animal = an.id_animal
   LEFT JOIN pedido_laboratorial AS pl ON pl.id_episodio = e.id_episodio
   LEFT JOIN linha_pedido        AS lp ON lp.id_pedido = pl.id_pedido

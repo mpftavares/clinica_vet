@@ -37,27 +37,21 @@ SELECT pm.ano, pm.mes, p.nome AS veterinario, pm.total, pm.com_marcacao,
 -- Q05. Animais que, durante o internamento, tiveram observações com
 -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
 -- Otimização: o EXISTS e a subquery correlacionada do MAX liam as observações
--- uma vez por cada linha do resultado; passam a duas agregações feitas uma só
--- vez, antes das junções: os episódios com febre durante o internamento
--- (febre) e a temperatura máxima de cada um desses episódios (maximo).
+-- uma vez por cada linha do resultado; passam a uma só agregação por
+-- internamento (febre), com o filtro > 40 no HAVING, feita antes das junções.
 WITH febre AS (
-    SELECT DISTINCT i.id_episodio
+    SELECT i.id_episodio, MAX(o.temperatura) AS temp_maxima
       FROM internamento AS i
       JOIN observacao   AS o ON o.id_episodio = i.id_episodio
-     WHERE o.temperatura > 40
-       AND o.data_hora >= i.data_hora_inicio
+     WHERE o.data_hora >= i.data_hora_inicio
        AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)
-),
-maximo AS (
-    SELECT o.id_episodio, MAX(o.temperatura) AS temp_maxima
-      FROM febre      AS f
-      JOIN observacao AS o ON o.id_episodio = f.id_episodio
-     GROUP BY o.id_episodio
+     GROUP BY i.id_episodio
+    HAVING MAX(o.temperatura) > 40
 )
 SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
-       m.temp_maxima, al.nome AS analise_pedida
-  FROM maximo                   AS m
-  JOIN episodio                 AS e  ON m.id_episodio = e.id_episodio
+       f.temp_maxima, al.nome AS analise_pedida
+  FROM febre                    AS f
+  JOIN episodio                 AS e  ON f.id_episodio = e.id_episodio
   JOIN animal                   AS an ON e.id_animal = an.id_animal
   LEFT JOIN pedido_laboratorial AS pl ON pl.id_episodio = e.id_episodio
   LEFT JOIN linha_pedido        AS lp ON lp.id_pedido = pl.id_pedido
