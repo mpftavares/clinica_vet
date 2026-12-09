@@ -2,13 +2,13 @@
 
 IBD 2026/27 — Clínica Veterinária — Mariana Tavares
 
-Este documento descreve as correções às Entregas 1 e 2 feitas durante a
+Este documento descreve as correções às Entregas 1, 2 e 3 feitas durante a
 Entrega 4. As alterações 1 e 2 respondem ao feedback recebido na Entrega 1.
 
 O relatório da Entrega 1 foi atualizado nesta entrega: a nova versão,
 `D1/requirement_analysis_v2.pdf`, fica na pasta da Entrega 1, ao lado da
 original (`D1/requirement_analysis.docx`), que se mantém. Além das alterações 1
-e 6, a nova versão alinha o texto com o modelo implementado na Entrega 2:
+e 7, a nova versão alinha o texto com o modelo implementado na Entrega 2:
 descreve clientes e colaboradores como pessoas (domínio, nova definição
 «Pessoa» e RN02: «O NIF identifica unicamente uma pessoa; a mesma pessoa pode
 ser cliente e colaborador») e usa «anexo», o nome da entidade no modelo ER, em
@@ -18,11 +18,12 @@ vez de «ficheiro».
 |---|---|---|---|
 | 1 | D1 | Animal identificado como stakeholder | `D1/requirement_analysis_v2.pdf` |
 | 2 | D1 | Generalização Pessoa, especializada em Cliente e Colaborador (feita na D2, mantém-se) | `D1/vet_clinic.drawio`, `D2/schema.sql` |
-| 3 | D2 | Q11: o histórico mostra todos os parâmetros das observações | `D2/queries.sql` |
-| 4 | D2 | Triggers em `internamento` e `pedido_laboratorial` (RN22, RN37) | `D2/schema.sql`, `D2/testes_integridade.sql` |
-| 5 | D2 | Trigger que impede alterar uma marcação com consulta (RN15) | `D2/schema.sql`, `D2/testes_integridade.sql` |
-| 6 | D1, D2 | Resultados laboratoriais permitidos em episódios encerrados (exceção à RN22) | `D1/requirement_analysis_v2.pdf`, `D2/schema.sql`, `D2/testes_integridade.sql` |
-| 7 | D2 | Ids automáticos (SERIAL) em vez de `MAX(id) + 1` | `D2/schema.sql`, `D2/data.sql`, `D2/queries.sql`, `D4/benchmark_data.sql` |
+| 3 | D2, D3 | Q05: temperatura máxima medida só durante o internamento | `D2/queries.sql`, `D3/queries.js` |
+| 4 | D2 | Q11: o histórico mostra todos os parâmetros das observações | `D2/queries.sql` |
+| 5 | D2 | Triggers em `internamento` e `pedido_laboratorial` (RN22, RN37) | `D2/schema.sql`, `D2/testes_integridade.sql` |
+| 6 | D2 | Trigger que impede alterar uma marcação com consulta (RN15) | `D2/schema.sql`, `D2/testes_integridade.sql` |
+| 7 | D1, D2 | Resultados laboratoriais permitidos em episódios encerrados (exceção à RN22) | `D1/requirement_analysis_v2.pdf`, `D2/schema.sql`, `D2/testes_integridade.sql` |
+| 8 | D2 | Ids automáticos (SERIAL) em vez de `MAX(id) + 1` | `D2/schema.sql`, `D2/data.sql`, `D2/queries.sql`, `D4/benchmark_data.sql` |
 
 ---
 
@@ -75,9 +76,191 @@ CREATE TABLE colaborador (
 
 ---
 
-## Entrega 2
+## Entregas 2 e 3
 
-### 3. Q11 — todos os parâmetros das observações no histórico clínico
+### 3. Q05 — temperatura máxima durante o internamento (PostgreSQL e MongoDB)
+
+A Q05 procura os animais que, durante o internamento, tiveram observações com
+temperatura acima de 40 ºC, e as análises pedidas nesses episódios. Nas versões
+entregues, o filtro considerava só as observações feitas durante o
+internamento, mas a temperatura máxima mostrada era a de todo o episódio,
+incluindo observações anteriores à admissão no internamento ou posteriores à
+alta. No PostgreSQL (Entrega 2), o `EXISTS` tinha as condições de data, mas a
+subquery do `MAX` não:
+
+```sql
+-- Q05. Animais que, durante o internamento, tiveram observações com
+-- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
+-- LEFT JOIN para listar também os episódios sem pedidos (análise a NULL).
+SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
+       (SELECT MAX(o.temperatura)
+          FROM observacao AS o
+         WHERE o.id_episodio = e.id_episodio) AS temp_maxima,
+       al.nome AS analise_pedida
+  FROM internamento             AS i
+  JOIN episodio                 AS e  ON i.id_episodio = e.id_episodio
+  JOIN animal                   AS an ON e.id_animal = an.id_animal
+  LEFT JOIN pedido_laboratorial AS pl ON pl.id_episodio = e.id_episodio
+  LEFT JOIN linha_pedido        AS lp ON lp.id_pedido = pl.id_pedido
+  LEFT JOIN analise             AS al ON lp.id_analise = al.id_analise
+ WHERE EXISTS (SELECT *
+                 FROM observacao AS o
+                WHERE o.id_episodio = e.id_episodio
+                  AND o.temperatura > 40
+                  AND o.data_hora >= i.data_hora_inicio
+                  AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim))
+ ORDER BY an.nome, e.id_episodio, al.nome;
+```
+
+No MongoDB (Entrega 3), o problema era o mesmo: a temperatura máxima era
+calculada com `$max` sobre todas as observações do episódio, antes de filtrar
+as do período do internamento:
+
+```javascript
+// Q05. Animais que, durante o internamento, tiveram observações com
+// temperatura acima de 40 ºC, e análises pedidas nesses episódios.
+db.episodios.aggregate([
+	{ $match: { internamento: { $exists: true } } },
+	{ $addFields: { temp_maxima: { $max: '$observacoes.temperatura' } } },
+	{ $unwind: { path: '$pedidos', preserveNullAndEmptyArrays: true } },
+	{ $unwind: { path: '$pedidos.analises', preserveNullAndEmptyArrays: true } },
+	{ $unwind: '$observacoes' },
+	{
+		$match: {
+			'observacoes.temperatura': { $gt: 40 },
+			$expr: {
+				$gte: ['$observacoes.data_hora', '$internamento.data_hora_inicio'],
+			},
+			$or: [
+				{ 'internamento.data_hora_fim': { $exists: false } },
+				{
+					$expr: {
+						$lte: ['$observacoes.data_hora', '$internamento.data_hora_fim'],
+					},
+				},
+			],
+		},
+	},
+	{
+		$group: {
+			_id: {
+				id_animal: '$animal.id_animal',
+				animal: '$animal.nome',
+				especie: '$animal.especie',
+				id_episodio: '$_id',
+				temp_maxima: '$temp_maxima',
+				analise_pedida: '$pedidos.analises.nome',
+			},
+		},
+	},
+	{
+		$project: {
+			_id: 0,
+			id_animal: '$_id.id_animal',
+			animal: '$_id.animal',
+			especie: '$_id.especie',
+			id_episodio: '$_id.id_episodio',
+			temp_maxima: '$_id.temp_maxima',
+			analise_pedida: '$_id.analise_pedida',
+		},
+	},
+	{ $sort: { animal: 1, id_episodio: 1, analise_pedida: 1 } },
+]);
+```
+
+Como a pergunta é sobre a febre durante o internamento, o valor mostrado tem de
+ser calculado no mesmo período do filtro; caso contrário, a query pode mostrar
+uma temperatura máxima registada fora do internamento. No PostgreSQL, a
+subquery do `MAX` passa a ter as mesmas condições de data do `EXISTS`:
+
+```sql
+-- Q05. Animais que, durante o internamento, tiveram observações com
+-- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
+-- LEFT JOIN para listar também os episódios sem pedidos (análise a NULL).
+-- A temperatura máxima é a das observações feitas durante o internamento.
+SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
+       (SELECT MAX(o.temperatura)
+          FROM observacao AS o
+         WHERE o.id_episodio = e.id_episodio
+           AND o.data_hora >= i.data_hora_inicio
+           AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)) AS temp_maxima,
+       al.nome AS analise_pedida
+  FROM internamento             AS i
+  JOIN episodio                 AS e  ON i.id_episodio = e.id_episodio
+  JOIN animal                   AS an ON e.id_animal = an.id_animal
+  LEFT JOIN pedido_laboratorial AS pl ON pl.id_episodio = e.id_episodio
+  LEFT JOIN linha_pedido        AS lp ON lp.id_pedido = pl.id_pedido
+  LEFT JOIN analise             AS al ON lp.id_analise = al.id_analise
+ WHERE EXISTS (SELECT *
+                 FROM observacao AS o
+                WHERE o.id_episodio = e.id_episodio
+                  AND o.temperatura > 40
+                  AND o.data_hora >= i.data_hora_inicio
+                  AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim))
+ ORDER BY an.nome, e.id_episodio, al.nome;
+```
+
+No MongoDB, o máximo passa a ser calculado com `$group` depois de o `$match`
+ficar só com as observações do período do internamento, e o filtro «acima de 40
+ºC» aplica-se a esse máximo, o que mantém a query equivalente à do PostgreSQL:
+
+```javascript
+// Q05. Animais que, durante o internamento, tiveram observações com
+// temperatura acima de 40 ºC, e análises pedidas nesses episódios.
+// A temperatura máxima é a das observações feitas durante o internamento.
+db.episodios.aggregate([
+	{ $match: { internamento: { $exists: true } } },
+	{ $unwind: { path: '$pedidos', preserveNullAndEmptyArrays: true } },
+	{ $unwind: { path: '$pedidos.analises', preserveNullAndEmptyArrays: true } },
+	{ $unwind: '$observacoes' },
+	{
+		$match: {
+			$expr: {
+				$gte: ['$observacoes.data_hora', '$internamento.data_hora_inicio'],
+			},
+			$or: [
+				{ 'internamento.data_hora_fim': { $exists: false } },
+				{
+					$expr: {
+						$lte: ['$observacoes.data_hora', '$internamento.data_hora_fim'],
+					},
+				},
+			],
+		},
+	},
+	{
+		$group: {
+			_id: {
+				id_animal: '$animal.id_animal',
+				animal: '$animal.nome',
+				especie: '$animal.especie',
+				id_episodio: '$_id',
+				analise_pedida: '$pedidos.analises.nome',
+			},
+			temp_maxima: { $max: '$observacoes.temperatura' },
+		},
+	},
+	{ $match: { temp_maxima: { $gt: 40 } } },
+	{
+		$project: {
+			_id: 0,
+			id_animal: '$_id.id_animal',
+			animal: '$_id.animal',
+			especie: '$_id.especie',
+			id_episodio: '$_id.id_episodio',
+			temp_maxima: '$temp_maxima',
+			analise_pedida: '$_id.analise_pedida',
+		},
+	},
+	{ $sort: { animal: 1, id_episodio: 1, analise_pedida: 1 } },
+]);
+```
+
+Estas são as versões usadas como ponto de partida na Entrega 4 (`baseline.sql`,
+`baseline.js`, `benchmarks.sql` e `benchmarks.js`); as versões otimizadas
+(`optimization.sql` e `optimization.js`) seguem a mesma lógica.
+
+### 4. Q11 — todos os parâmetros das observações no histórico clínico
 
 A Q11 devolve o histórico clínico de um animal (RF04), juntando atos clínicos,
 observações e resultados laboratoriais. Na versão entregue, a descrição de cada
@@ -164,7 +347,7 @@ SELECT e.id_episodio, r.data_hora_realizacao, 'Resultado laboratorial',
  ORDER BY data_hora, tipo;
 ```
 
-### 4. Triggers em `internamento` e `pedido_laboratorial` (RN22 e RN37)
+### 5. Triggers em `internamento` e `pedido_laboratorial` (RN22 e RN37)
 
 A RN22 impede que um episódio encerrado receba novos registos, e a RN37 exige
 que o internamento não comece antes do início do episódio. Na Entrega 2, a RN22
@@ -218,7 +401,7 @@ CREATE TRIGGER t_pedido_regras
     FOR EACH ROW EXECUTE FUNCTION trg_pedido_regras();
 ```
 
-### 5. RN15 — marcação com consulta não pode ser alterada
+### 6. RN15 — marcação com consulta não pode ser alterada
 
 A RN15 diz que uma marcação só pode ser alterada ou eliminada enquanto não
 tiver uma consulta associada. Na Entrega 2, a eliminação já era impedida pela
@@ -249,7 +432,7 @@ CREATE TRIGGER t_marcacao_com_consulta
     FOR EACH ROW EXECUTE FUNCTION trg_marcacao_com_consulta();
 ```
 
-### 6. Resultados laboratoriais em episódios encerrados (exceção à RN22)
+### 7. Resultados laboratoriais em episódios encerrados (exceção à RN22)
 
 Na versão entregue, o trigger dos resultados aplicava a RN22 sem exceções: um
 resultado não podia ser registado num episódio encerrado.
@@ -297,7 +480,7 @@ trigger impedia completá-los.
 O trigger dos resultados deixa por isso de validar o episódio, mas continua a
 exigir um técnico de laboratório ativo e uma data de realização não anterior ao
 pedido. O pedido continua a só poder ser feito com o episódio aberto (alteração
-4). No relatório atualizado (`requirement_analysis_v2.pdf`), a RN22 deixa de
+5). No relatório atualizado (`requirement_analysis_v2.pdf`), a RN22 deixa de
 incluir os resultados: «Um episódio encerrado não pode receber novos atos
 clínicos, observações, anexos, pedidos laboratoriais ou internamento.»
 
@@ -331,7 +514,7 @@ CREATE TRIGGER t_resultado_regras
     FOR EACH ROW EXECUTE FUNCTION trg_resultado_regras();
 ```
 
-### 7. Ids automáticos (SERIAL)
+### 8. Ids automáticos (SERIAL)
 
 Na Entrega 2, as chaves primárias eram `INT` e os ids eram indicados em cada
 inserção. Na Q18 (criar uma marcação), o novo id era calculado como o maior

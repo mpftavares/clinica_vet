@@ -19,7 +19,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 | `run_benchmarks.py` | Corre os benchmarks nos dois sistemas e grava `benchmarks.csv`. |
 | `benchmarks.csv` | Resultados dos benchmarks. |
 | `episodios.jsonl` | Documentos migrados para o MongoDB a partir dos dados aumentados (50 544 episódios). |
-| `improvements.md` | Correções às Entregas 1 e 2. |
+| `improvements.md` | Correções às Entregas 1, 2 e 3. |
 | `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
 | `video.mp4` | Demonstração (até 5 minutos). |
 
@@ -27,7 +27,7 @@ Organização de `final_project/`:
 
 | Pasta / ficheiros | Entrega |
 |---|---|
-| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) e o relatório atualizado nesta entrega (`requirement_analysis_v2.pdf`, alterações 1 e 6 de `improvements.md`) |
+| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) e o relatório atualizado nesta entrega (`requirement_analysis_v2.pdf`, alterações 1 e 7 de `improvements.md`) |
 | `D2/` | 2 — PostgreSQL (`schema.sql`, `data.sql`, `procedures.sql`, `views.sql`, `queries.sql`, `testes_integridade.sql`) |
 | `D3/` | 3 — MongoDB (modelo, migração, testes de consistência, CRUD, queries) |
 | `D4/` | 4 — os ficheiros desta entrega |
@@ -139,9 +139,10 @@ Os comandos para remover os índices estão comentados no fim de
 
 ## Correções às entregas anteriores
 
-O `improvements.md` descreve as 7 correções às Entregas 1 e 2. Os ficheiros
+O `improvements.md` descreve as 8 correções às Entregas 1 a 3. Os ficheiros
 entregues antes não foram alterados; as versões corrigidas estão em
-`final_project/`.
+`final_project/`. A Q05 corrigida é a usada nesta entrega (baseline,
+benchmarks e versão otimizada).
 
 ## Uso de inteligência artificial
 
