@@ -19,7 +19,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 | `run_benchmarks.py` | Corre os benchmarks nos dois sistemas e grava `benchmarks.csv`. |
 | `benchmarks.csv` | Resultados dos benchmarks. |
 | `episodios.jsonl` | Documentos migrados para o MongoDB a partir dos dados aumentados (50 544 episódios). |
-| `improvements.md` | Correções às Entregas 1, 2 e 3. |
+| `improvements.md` | Correções às Entregas 1 e 2. |
 | `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
 | `video.mp4` | Demonstração (até 5 minutos). |
 
@@ -27,7 +27,7 @@ Organização de `final_project/`:
 
 | Pasta / ficheiros | Entrega |
 |---|---|
-| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) |
+| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) e o relatório atualizado nesta entrega (`requirement_analysis_v2.pdf`, alterações 1 e 6 de `improvements.md`) |
 | `D2/` | 2 — PostgreSQL (`schema.sql`, `data.sql`, `procedures.sql`, `views.sql`, `queries.sql`, `testes_integridade.sql`) |
 | `D3/` | 3 — MongoDB (modelo, migração, testes de consistência, CRUD, queries) |
 | `D4/` | 4 — os ficheiros desta entrega |
@@ -139,15 +139,19 @@ Os comandos para remover os índices estão comentados no fim de
 
 ## Correções às entregas anteriores
 
-O `improvements.md` descreve as 10 correções às Entregas 1 a 3. Os ficheiros
+O `improvements.md` descreve as 7 correções às Entregas 1 e 2. Os ficheiros
 entregues antes não foram alterados; as versões corrigidas estão em
-`final_project/`. A Q05 corrigida é a usada nesta entrega (baseline,
-benchmarks e versão otimizada).
+`final_project/`.
 
 ## Uso de inteligência artificial
 
 Foram gerados pelo assistente de inteligência artificial Claude, da
 Anthropic, a pedido da autora: `benchmark_data.sql`, `baseline.sql`,
 `baseline.js`, `benchmarks.sql`, `benchmarks.js`, `run_benchmarks.py`, os
-gráficos e este README. O relatório indica, em cada secção, o que foi pedido
-ao Claude.
+gráficos e este README.
+
+Foram também escritos com o Claude, a partir das decisões da autora (queries a
+otimizar, índices a criar ou a descartar e correções a incluir):
+`optimization.sql`, `optimization.js`, `indexes.sql`, `indexes.js`,
+`improvements.md` e partes do relatório, que indica o que foi pedido ao
+Claude.
