@@ -18,6 +18,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 | `benchmarks.sql`, `benchmarks.js` | As 5 queries em 4 fases (antes, só reescrita, só índices, reescrita + índices), com `EXPLAIN (ANALYZE, BUFFERS)` / `explain("executionStats")`. |
 | `run_benchmarks.py` | Corre os benchmarks nos dois sistemas e grava `benchmarks.csv`. |
 | `benchmarks.csv` | Resultados dos benchmarks. |
+| `episodios.json` | Documentos migrados para o MongoDB a partir dos dados aumentados (50 544 episódios). |
 | `improvements.md` | Correções às Entregas 1, 2 e 3. |
 | `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
 | `video.mp4` | Demonstração (até 5 minutos). |
@@ -77,14 +78,16 @@ termina com `ANALYZE` (ver a secção 1.1 do relatório).
 Na pasta `final_project/`:
 
 ```bash
-sh D3/migrate/migrate.sh        # macOS / Linux
-D3\migrate\migrate.bat          # Windows
+EPISODIOS_JSON=D4/episodios.json sh D3/migrate/migrate.sh      # macOS / Linux
+
+set EPISODIOS_JSON=D4\episodios.json                          # Windows
+D3\migrate\migrate.bat
 ```
 
 Resultado esperado: `50544 document(s) imported successfully` e, no fim,
-`Todos os testes iguais (18).` O script grava os documentos exportados em
-`D3/migrate/episodios.json`, substituindo o ficheiro com os 144 episódios
-da Entrega 3.
+`Todos os testes iguais (18).` A exportação demora alguns minutos. A variável
+`EPISODIOS_JSON` faz o script gravar os documentos em `D4/episodios.json`, para
+não substituir o `D3/migrate/episodios.json` com os 144 episódios da Entrega 3.
 
 ## 4. Baseline
 

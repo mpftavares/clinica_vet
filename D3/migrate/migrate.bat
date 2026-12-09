@@ -28,6 +28,8 @@ rem Ligacoes (alterar aqui se necessario):
 rem   PGDATABASE     base de dados PostgreSQL (o psql usa tambem PGHOST,
 rem                  PGPORT, PGUSER e PGPASSWORD, se estiverem definidas)
 rem   MONGO_URI      servidor MongoDB
+rem   EPISODIOS_JSON ficheiro onde e gravada a exportacao (por omissao,
+rem                  episodios.json nesta pasta)
 rem ============================================================================
 
 setlocal
@@ -37,6 +39,7 @@ if "%MONGO_URI%"=="" set "MONGO_URI=mongodb://localhost:27017"
 rem Pasta deste script (D3\migrate\), para os caminhos nao dependerem de onde
 rem e executado.
 set "DIR=%~dp0"
+if "%EPISODIOS_JSON%"=="" set "EPISODIOS_JSON=%DIR%episodios.json"
 
 rem O psql escreve o ficheiro em UTF-8 (nomes com acentos).
 set "PGCLIENTENCODING=UTF8"
@@ -46,10 +49,10 @@ mongosh "%MONGO_URI%" --quiet --file "%DIR%..\model.js" || goto :erro
 
 echo 2/4 Exportar o PostgreSQL para episodios.json (data_export.sql)
 rem ON_ERROR_STOP=1: o psql termina com erro se alguma instrucao SQL falhar.
-psql -q -At -v ON_ERROR_STOP=1 -d "%PGDATABASE%" -f "%DIR%data_export.sql" -o "%DIR%episodios.json" || goto :erro
+psql -q -At -v ON_ERROR_STOP=1 -d "%PGDATABASE%" -f "%DIR%data_export.sql" -o "%EPISODIOS_JSON%" || goto :erro
 
 echo 3/4 Importar episodios.json para o MongoDB (mongoimport)
-mongoimport --uri "%MONGO_URI%/clinica_vet" --collection episodios --file "%DIR%episodios.json" || goto :erro
+mongoimport --uri "%MONGO_URI%/clinica_vet" --collection episodios --file "%EPISODIOS_JSON%" || goto :erro
 
 echo 4/4 Testes de consistencia (D3\tests\consistency.sql e .js)
 rem Os resultados vao para ficheiros temporarios (%TEMP%), apagados no fim.

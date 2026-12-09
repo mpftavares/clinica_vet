@@ -70,6 +70,10 @@ PGUSER=postgres sh D3/migrate/migrate.sh
 PGDATABASE=outra_base MONGO_URI=mongodb://outro_servidor:27017 sh D3/migrate/migrate.sh
 ```
 
+Por omissão, os documentos exportados são gravados em
+`D3/migrate/episodios.json`. A variável `EPISODIOS_JSON` permite indicar outro
+ficheiro.
+
 Resultado esperado: `144 document(s) imported successfully. 0 document(s)
 failed to import.` e, no fim, `Todos os testes iguais (18).`
 
