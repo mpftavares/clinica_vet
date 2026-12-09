@@ -1,41 +1,41 @@
 query_id,database,stage,execution_time_ms,planning_time_ms,cost_or_docs_examined,scan_type,speedup_ratio,rows_returned,buffers_hit,buffers_read,keys_examined
-Q02,PostgreSQL,Before_Optimization,20.58,0.486,25233.66,Seq Scan + Index Scan + CTE Scan,1.0x,12.0,1458,0,N/A
-Q02,PostgreSQL,After_Rewriting_Only,12.34,0.428,3807.14,Seq Scan + CTE Scan + Index Scan,1.7x,12.0,1468,0,N/A
-Q02,PostgreSQL,After_Index_Only,3.10,0.554,23848.98,Seq Scan + Index Only Scan + CTE Scan,6.6x,12.0,43,0,N/A
-Q02,PostgreSQL,After_Full_Optimization,1.73,0.504,136.32,Seq Scan + Index Only Scan + CTE Scan + Index Scan,11.9x,12.0,65,0,N/A
-Q02,MongoDB,Before_Optimization,61.40,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
-Q02,MongoDB,After_Rewriting_Only,34.80,N/A,50544 docs,COLLSCAN,1.8x,12,N/A,N/A,0
-Q02,MongoDB,After_Index_Only,61.20,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
-Q02,MongoDB,After_Full_Optimization,16.00,N/A,5134 docs,FETCH + IXSCAN,3.8x,12,N/A,N/A,5134
-Q05,PostgreSQL,Before_Optimization,23953.44,1.349,4701472.43,Seq Scan + Index Scan + Index Only Scan,1.0x,7022.0,8403540,0,N/A
-Q05,PostgreSQL,After_Rewriting_Only,37.02,1.153,5316.47,Seq Scan + Subquery Scan + Index Scan + Index Only Scan,647.1x,7022.0,19272,0,N/A
-Q05,PostgreSQL,After_Index_Only,40.51,1.085,23387.38,Seq Scan + Index Scan + Index Only Scan,591.3x,7022.0,49438,0,N/A
-Q05,PostgreSQL,After_Full_Optimization,34.64,0.967,5307.16,Seq Scan + Subquery Scan + Index Scan + Index Only Scan,691.6x,7022.0,19272,0,N/A
-Q05,MongoDB,Before_Optimization,168.20,N/A,50544 docs,COLLSCAN,1.0x,7022,N/A,N/A,0
-Q05,MongoDB,After_Rewriting_Only,82.40,N/A,50544 docs,COLLSCAN,2.0x,7022,N/A,N/A,0
-Q05,MongoDB,After_Index_Only,165.40,N/A,50544 docs,COLLSCAN,1.0x,7022,N/A,N/A,0
-Q05,MongoDB,After_Full_Optimization,73.40,N/A,12636 docs,FETCH + IXSCAN,2.3x,7022,N/A,N/A,17199
-Q06,PostgreSQL,Before_Optimization,61.85,0.509,144200.72,Index Scan + Seq Scan,1.0x,11.0,18588,0,N/A
-Q06,PostgreSQL,After_Rewriting_Only,13.39,0.457,4616.51,Seq Scan + CTE Scan,4.6x,11.0,2115,0,N/A
-Q06,PostgreSQL,After_Index_Only,27.03,0.596,71121.01,Index Scan + Seq Scan + Index Only Scan + Bitmap Heap Scan + Bitmap Index Scan,2.3x,11.0,18015,0,N/A
-Q06,PostgreSQL,After_Full_Optimization,7.89,0.550,3413.79,Seq Scan + Index Only Scan + CTE Scan,7.8x,11.0,1463,0,N/A
-Q06,MongoDB,Before_Optimization,68.20,N/A,50544 docs,COLLSCAN,1.0x,11,N/A,N/A,0
-Q06,MongoDB,After_Rewriting_Only,30.40,N/A,50544 docs,COLLSCAN,2.2x,11,N/A,N/A,0
-Q06,MongoDB,After_Index_Only,65.00,N/A,50544 docs,COLLSCAN,1.0x,11,N/A,N/A,0
-Q06,MongoDB,After_Full_Optimization,7.40,N/A,922 docs,FETCH + IXSCAN,9.2x,11,N/A,N/A,1544
-Q10,PostgreSQL,Before_Optimization,3431.10,0.645,2978227.49,Seq Scan + Index Scan,1.0x,5.0,1254630,0,N/A
-Q10,PostgreSQL,After_Rewriting_Only,13.31,0.578,4714.21,Seq Scan + CTE Scan + Subquery Scan + Index Scan,257.7x,5.0,4443,0,N/A
-Q10,PostgreSQL,After_Index_Only,6.06,0.626,5395.03,Seq Scan + Index Scan + Index Only Scan,566.1x,5.0,5624,0,N/A
-Q10,PostgreSQL,After_Full_Optimization,6.30,0.659,3757.63,Seq Scan + CTE Scan + Subquery Scan + Index Only Scan + Index Scan,544.4x,5.0,5624,0,N/A
-Q10,MongoDB,Before_Optimization,17.40,N/A,50544 docs,COLLSCAN,1.0x,5,N/A,N/A,0
-Q10,MongoDB,After_Rewriting_Only,18.00,N/A,50544 docs,COLLSCAN,1.0x,5,N/A,N/A,0
-Q10,MongoDB,After_Index_Only,8.80,N/A,871 docs,FETCH + IXSCAN,2.0x,5,N/A,N/A,871
-Q10,MongoDB,After_Full_Optimization,9.00,N/A,871 docs,FETCH + IXSCAN,1.9x,5,N/A,N/A,871
-Q14,PostgreSQL,Before_Optimization,6.46,1.191,2926.60,Index Only Scan + Index Scan + Seq Scan,1.0x,12.0,447,0,N/A
-Q14,PostgreSQL,After_Rewriting_Only,6.02,0.691,3163.64,Index Only Scan + Index Scan,1.1x,12.0,371,0,N/A
-Q14,PostgreSQL,After_Index_Only,6.16,1.101,2877.57,Index Only Scan + Index Scan + Seq Scan,1.0x,12.0,492,0,N/A
-Q14,PostgreSQL,After_Full_Optimization,6.14,0.720,2884.13,Index Only Scan + Index Scan + Seq Scan,1.1x,12.0,381,0,N/A
-Q14,MongoDB,Before_Optimization,51.00,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
-Q14,MongoDB,After_Rewriting_Only,18.60,N/A,50544 docs,COLLSCAN,2.7x,12,N/A,N/A,0
-Q14,MongoDB,After_Index_Only,50.40,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
-Q14,MongoDB,After_Full_Optimization,19.20,N/A,34406 docs,FETCH + IXSCAN,2.7x,12,N/A,N/A,34406
+Q02,PostgreSQL,Before_Optimization,20.80,0.505,26272.89,Seq Scan + Index Scan + CTE Scan,1.0x,12.0,1458,0,N/A
+Q02,PostgreSQL,After_Rewriting_Only,12.36,0.475,3809.08,Seq Scan + CTE Scan + Index Scan,1.7x,12.0,1468,0,N/A
+Q02,PostgreSQL,After_Index_Only,3.36,0.654,22930.71,Seq Scan + Index Only Scan + CTE Scan,6.2x,12.0,43,0,N/A
+Q02,PostgreSQL,After_Full_Optimization,1.61,0.523,134.28,Seq Scan + Index Only Scan + CTE Scan + Index Scan,12.9x,12.0,65,0,N/A
+Q02,MongoDB,Before_Optimization,62.00,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
+Q02,MongoDB,After_Rewriting_Only,29.00,N/A,50544 docs,COLLSCAN,2.1x,12,N/A,N/A,0
+Q02,MongoDB,After_Index_Only,66.60,N/A,50544 docs,COLLSCAN,0.9x,12,N/A,N/A,0
+Q02,MongoDB,After_Full_Optimization,17.00,N/A,5119 docs,FETCH + IXSCAN,3.6x,12,N/A,N/A,5119
+Q05,PostgreSQL,Before_Optimization,18632.64,1.282,3880448.02,Seq Scan + Index Scan + Index Only Scan,1.0x,7022.0,8403540,0,N/A
+Q05,PostgreSQL,After_Rewriting_Only,38.06,0.973,8823.19,Seq Scan + Subquery Scan + Index Scan + Index Only Scan,489.6x,7022.0,20466,0,N/A
+Q05,PostgreSQL,After_Index_Only,35.13,1.144,7782.15,Seq Scan + Index Scan + Index Only Scan,530.5x,7022.0,40339,0,N/A
+Q05,PostgreSQL,After_Full_Optimization,35.44,1.009,8084.45,Seq Scan + Subquery Scan + Index Only Scan + Index Scan,525.8x,7022.0,34147,0,N/A
+Q05,MongoDB,Before_Optimization,104.60,N/A,50544 docs,COLLSCAN,1.0x,7022,N/A,N/A,0
+Q05,MongoDB,After_Rewriting_Only,63.60,N/A,50544 docs,COLLSCAN,1.6x,7022,N/A,N/A,0
+Q05,MongoDB,After_Index_Only,108.60,N/A,50544 docs,COLLSCAN,1.0x,7022,N/A,N/A,0
+Q05,MongoDB,After_Full_Optimization,59.00,N/A,12636 docs,FETCH + IXSCAN,1.8x,7022,N/A,N/A,17199
+Q06,PostgreSQL,Before_Optimization,62.96,0.541,144200.05,Index Scan + Seq Scan,1.0x,11.0,18588,0,N/A
+Q06,PostgreSQL,After_Rewriting_Only,13.46,0.473,4616.48,Seq Scan + CTE Scan,4.7x,11.0,2115,0,N/A
+Q06,PostgreSQL,After_Index_Only,27.70,0.632,71131.53,Index Scan + Seq Scan + Index Only Scan + Bitmap Heap Scan + Bitmap Index Scan,2.3x,11.0,18015,0,N/A
+Q06,PostgreSQL,After_Full_Optimization,7.83,0.563,3414.19,Seq Scan + Index Only Scan + CTE Scan,8.0x,11.0,1463,0,N/A
+Q06,MongoDB,Before_Optimization,66.80,N/A,50544 docs,COLLSCAN,1.0x,11,N/A,N/A,0
+Q06,MongoDB,After_Rewriting_Only,31.20,N/A,50544 docs,COLLSCAN,2.1x,11,N/A,N/A,0
+Q06,MongoDB,After_Index_Only,66.20,N/A,50544 docs,COLLSCAN,1.0x,11,N/A,N/A,0
+Q06,MongoDB,After_Full_Optimization,8.00,N/A,912 docs,FETCH + IXSCAN,8.3x,11,N/A,N/A,1528
+Q10,PostgreSQL,Before_Optimization,3464.54,0.653,2971360.01,Seq Scan + Index Scan,1.0x,5.0,1251750,0,N/A
+Q10,PostgreSQL,After_Rewriting_Only,13.21,0.573,4712.93,Seq Scan + CTE Scan + Subquery Scan + Index Scan,262.2x,5.0,4437,0,N/A
+Q10,PostgreSQL,After_Index_Only,6.34,0.680,5385.30,Seq Scan + Index Scan + Index Only Scan,546.1x,5.0,5612,0,N/A
+Q10,PostgreSQL,After_Full_Optimization,6.31,0.670,3755.91,Seq Scan + CTE Scan + Subquery Scan + Index Only Scan + Index Scan,549.0x,5.0,5612,0,N/A
+Q10,MongoDB,Before_Optimization,17.00,N/A,50544 docs,COLLSCAN,1.0x,5,N/A,N/A,0
+Q10,MongoDB,After_Rewriting_Only,17.20,N/A,50544 docs,COLLSCAN,1.0x,5,N/A,N/A,0
+Q10,MongoDB,After_Index_Only,8.60,N/A,869 docs,FETCH + IXSCAN,2.0x,5,N/A,N/A,869
+Q10,MongoDB,After_Full_Optimization,8.60,N/A,869 docs,FETCH + IXSCAN,2.0x,5,N/A,N/A,869
+Q14,PostgreSQL,Before_Optimization,6.39,1.244,2931.16,Index Only Scan + Index Scan + Seq Scan,1.0x,12.0,447,0,N/A
+Q14,PostgreSQL,After_Rewriting_Only,6.31,0.734,3183.39,Index Only Scan + Index Scan,1.0x,12.0,371,0,N/A
+Q14,PostgreSQL,After_Index_Only,6.29,1.172,2876.55,Index Only Scan + Index Scan + Seq Scan,1.0x,12.0,492,0,N/A
+Q14,PostgreSQL,After_Full_Optimization,6.13,0.724,2883.11,Index Only Scan + Index Scan + Seq Scan,1.0x,12.0,381,0,N/A
+Q14,MongoDB,Before_Optimization,54.00,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
+Q14,MongoDB,After_Rewriting_Only,19.80,N/A,50544 docs,COLLSCAN,2.7x,12,N/A,N/A,0
+Q14,MongoDB,After_Index_Only,53.60,N/A,50544 docs,COLLSCAN,1.0x,12,N/A,N/A,0
+Q14,MongoDB,After_Full_Optimization,20.20,N/A,34406 docs,FETCH + IXSCAN,2.7x,12,N/A,N/A,34406

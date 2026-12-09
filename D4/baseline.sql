@@ -75,14 +75,11 @@ BEGIN
         -- Q05. Animais que, durante o internamento, tiveram observações com
         -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
         -- LEFT JOIN para listar também os episódios sem pedidos (análise a NULL).
-        -- A temperatura máxima é a das observações feitas durante o internamento.
         ('Q05', $q$
         SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
                (SELECT MAX(o.temperatura)
                   FROM observacao AS o
-                 WHERE o.id_episodio = e.id_episodio
-                   AND o.data_hora >= i.data_hora_inicio
-                   AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)) AS temp_maxima,
+                 WHERE o.id_episodio = e.id_episodio) AS temp_maxima,
                al.nome AS analise_pedida
           FROM internamento             AS i
           JOIN episodio                 AS e  ON i.id_episodio = e.id_episodio
