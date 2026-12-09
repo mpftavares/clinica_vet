@@ -12,7 +12,7 @@
 // o dos anteriores). O resultado mostra os 6 tempos e a média das execuções
 // 2 a 6: a primeira é descartada porque aquece a cache.
 //
-// As queries são todas as da Entrega 3 (mongo/queries.js): Q01, Q02, Q05 a
+// As queries são todas as da Entrega 3 (D3/queries.js): Q01, Q02, Q05 a
 // Q11, Q13, Q14 e Q16. Cada entrada é uma função que devolve o explain da
 // query (aggregate nas pipelines; find(...).explain() na Q11).
 //

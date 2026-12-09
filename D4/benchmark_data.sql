@@ -4,7 +4,7 @@
 --
 -- Execução (depois de schema.sql e data.sql da Entrega 2):
 --     psql -d clinica_vet -f benchmark_data.sql
--- Depois, a migração da Entrega 3 (mongo/migrate/migrate.sh) copia os mesmos
+-- Depois, a migração da Entrega 3 (D3/migrate/migrate.sh) copia os mesmos
 -- dados para o MongoDB.
 --
 -- Os dados da Entrega 2 (144 episódios) são copiados 350 vezes, com ids novos

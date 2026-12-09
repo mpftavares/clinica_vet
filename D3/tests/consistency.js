@@ -9,7 +9,7 @@
 //
 // Execução (uma linha "teste|valor" por teste, pela mesma ordem do .sql):
 //     mongosh --quiet --file consistency.js
-// Corre no passo 4 de mongo/migrate/migrate.sh, que o compara com o
+// Corre no passo 4 de D3/migrate/migrate.sh, que o compara com o
 // resultado de consistency.sql: as linhas têm de ser iguais.
 //
 // Correspondência usada nas contagens:

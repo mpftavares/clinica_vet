@@ -12,15 +12,15 @@ procedimento continua definido em `procedures.sql`.
 
 | Ficheiro | Conteúdo |
 |---|---|
-| `mongo/model.js` | Criação da coleção `episodios` com o validador `$jsonSchema`. Os comentários contêm a análise e as justificações: que dados passam para MongoDB e porquê, correspondência com as tabelas do PostgreSQL (embedding vs referencing) e alternativas NoSQL. |
-| `mongo/migrate/data_export.sql` | Exporta o registo clínico do PostgreSQL em JSON, um documento por episódio (`row_to_json`, `json_agg`). |
-| `mongo/migrate/migrate.sh` | Migração completa em macOS/Linux (cria a coleção, exporta, importa e corre os testes de consistência). |
-| `mongo/migrate/migrate.bat` | O mesmo para Windows. |
-| `mongo/migrate/episodios.json` | Ficheiro gerado pela migração (um documento JSON por linha). |
-| `mongo/tests/consistency.sql` | Testes de consistência do lado do PostgreSQL (18 contagens). |
-| `mongo/tests/consistency.js` | As mesmas 18 contagens do lado do MongoDB. |
-| `mongo/crud.js` | Criar, consultar, alterar e eliminar um episódio. |
-| `mongo/queries.js` | 12 queries (11 aggregation pipelines e 1 `find`), equivalentes às queries SQL da Entrega 2. |
+| `D3/model.js` | Criação da coleção `episodios` com o validador `$jsonSchema`. Os comentários contêm a análise e as justificações: que dados passam para MongoDB e porquê, correspondência com as tabelas do PostgreSQL (embedding vs referencing) e alternativas NoSQL. |
+| `D3/migrate/data_export.sql` | Exporta o registo clínico do PostgreSQL em JSON, um documento por episódio (`row_to_json`, `json_agg`). |
+| `D3/migrate/migrate.sh` | Migração completa em macOS/Linux (cria a coleção, exporta, importa e corre os testes de consistência). |
+| `D3/migrate/migrate.bat` | O mesmo para Windows. |
+| `D3/migrate/episodios.json` | Ficheiro gerado pela migração (um documento JSON por linha). |
+| `D3/tests/consistency.sql` | Testes de consistência do lado do PostgreSQL (18 contagens). |
+| `D3/tests/consistency.js` | As mesmas 18 contagens do lado do MongoDB. |
+| `D3/crud.js` | Criar, consultar, alterar e eliminar um episódio. |
+| `D3/queries.js` | 12 queries (11 aggregation pipelines e 1 `find`), equivalentes às queries SQL da Entrega 2. |
 
 ### Modelo
 
@@ -32,7 +32,7 @@ serviço, análise e marcação ficam no PostgreSQL e são referenciados pelo id
 com uma cópia dos atributos que não mudam (ex.: nome do animal). O `_id` de
 cada documento é o `id_episodio` do PostgreSQL.
 
-As justificações estão nos comentários de `mongo/model.js`.
+As justificações estão nos comentários de `D3/model.js`.
 
 ### Requisitos
 
@@ -49,13 +49,13 @@ As justificações estão nos comentários de `mongo/model.js`.
 Na pasta do repositório:
 
 ```bash
-sh mongo/migrate/migrate.sh        # macOS / Linux
-mongo\migrate\migrate.bat          # Windows
+sh D3/migrate/migrate.sh        # macOS / Linux
+D3\migrate\migrate.bat          # Windows
 ```
 
 O script executa 4 passos:
 
-1. `mongosh` corre `mongo/model.js`: apaga e recria a coleção `episodios`
+1. `mongosh` corre `D3/model.js`: apaga e recria a coleção `episodios`
    com o validador (a migração pode repetir-se).
 2. `psql` corre `data_export.sql` e grava `episodios.json`.
 3. `mongoimport` importa `episodios.json` para a coleção.
@@ -66,8 +66,8 @@ Se o PostgreSQL usar outro utilizador ou outra base de dados, indicá-los
 antes do comando (o `psql` pede a password, se for necessária):
 
 ```bash
-PGUSER=postgres sh mongo/migrate/migrate.sh
-PGDATABASE=outra_base MONGO_URI=mongodb://outro_servidor:27017 sh mongo/migrate/migrate.sh
+PGUSER=postgres sh D3/migrate/migrate.sh
+PGDATABASE=outra_base MONGO_URI=mongodb://outro_servidor:27017 sh D3/migrate/migrate.sh
 ```
 
 Resultado esperado: `144 document(s) imported successfully. 0 document(s)
@@ -91,8 +91,8 @@ nas duas bases de dados:
 Correm no passo 4 da migração ou isoladamente:
 
 ```bash
-psql -q -At -d clinica_vet -f mongo/tests/consistency.sql
-mongosh --quiet --file mongo/tests/consistency.js
+psql -q -At -d clinica_vet -f D3/tests/consistency.sql
+mongosh --quiet --file D3/tests/consistency.js
 ```
 
 ### Dados
@@ -116,7 +116,7 @@ casos-limite do modelo:
 
 ### CRUD
 
-`mongo/crud.js` cria um episódio de teste (`_id` 1000), consulta-o, acrescenta
+`D3/crud.js` cria um episódio de teste (`_id` 1000), consulta-o, acrescenta
 uma observação e encerra-o, e por fim elimina-o, deixando a coleção como
 estava. Para executar, no `mongosh` (Terminal ou barra *_MONGOSH* do Compass):
 
@@ -141,7 +141,7 @@ escrita rejeitada.
 
 ### Queries
 
-`mongo/queries.js` tem as queries da Entrega 2 que usam o registo clínico,
+`D3/queries.js` tem as queries da Entrega 2 que usam o registo clínico,
 com o mesmo número. Executam-se como o CRUD: `use clinica_vet` e copiar e
 colar cada query (o `mongosh` mostra 20 documentos de cada vez; `it` mostra
 os seguintes).
@@ -214,6 +214,6 @@ os dados de teste (`data.sql`) foram integralmente gerados pelo assistente de
 inteligência artificial Claude, da Anthropic.
 
 Na Entrega 3, foram também integralmente gerados pelo Claude o script de
-exportação (`mongo/migrate/data_export.sql`), os scripts de migração
-(`mongo/migrate/migrate.sh` e `migrate.bat`) e os testes de consistência
-(`mongo/tests/consistency.sql` e `consistency.js`).
+exportação (`D3/migrate/data_export.sql`), os scripts de migração
+(`D3/migrate/migrate.sh` e `migrate.bat`) e os testes de consistência
+(`D3/tests/consistency.sql` e `consistency.js`).

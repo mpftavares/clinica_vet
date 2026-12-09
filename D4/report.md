@@ -41,7 +41,7 @@ PostgreSQL a partir dos dados da Entrega 2:
   pelo otimizador.
 
 Os mesmos dados passam para o MongoDB com a migração da Entrega 3
-(`mongo/migrate/migrate.sh`), sem alterações. Os 18 testes de consistência
+(`D3/migrate/migrate.sh`), sem alterações. Os 18 testes de consistência
 dão os mesmos valores nas duas bases de dados.
 
 ### 1.2 Baseline e seleção das queries
@@ -53,7 +53,7 @@ condições. A baseline foi medida antes de qualquer otimização: antes de cria
 os índices da Entrega 4 e antes de reescrever as queries.
 
 - Queries: as 12 queries da Entrega 2 (`queries.sql`) que têm equivalente em
-  MongoDB na Entrega 3 (`mongo/queries.js`). A Q05 foi corrigida antes das
+  MongoDB na Entrega 3 (`D3/queries.js`). A Q05 foi corrigida antes das
   medições, nos dois sistemas, para que a temperatura máxima devolvida seja a
   das observações feitas durante o internamento, e não a de todo o episódio
   (ver `improvements.md`).

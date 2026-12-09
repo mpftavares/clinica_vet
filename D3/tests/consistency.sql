@@ -9,7 +9,7 @@
 --
 -- Execução (uma linha "teste|valor" por teste, pela mesma ordem do .js):
 --     psql -q -At -d clinica_vet -f consistency.sql
--- Corre no passo 4 de mongo/migrate/migrate.sh, que o compara com o
+-- Corre no passo 4 de D3/migrate/migrate.sh, que o compara com o
 -- resultado de consistency.js: as linhas têm de ser iguais.
 --
 -- O que se verifica:

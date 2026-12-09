@@ -18,7 +18,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 |---|---|
 | `schema.sql` | Tabelas, restrições de integridade, funções auxiliares e triggers. Inclui as alterações ao modelo ER face à Entrega 1. |
 | `data.sql` | Script de inserção automática dos dados de teste (INSERTs estáticos, cerca de 1650 registos). |
-| `procedures.sql` | 1 função (`fn_episodios_abertos`, usada na Q09) e 1 procedimento (`sp_dar_alta`, que não é usado nas queries — ver [Correção](#correção-à-entrega-2)). |
+| `procedures.sql` | 1 função (`fn_episodios_abertos`, usada na Q09) e 1 procedimento (`sp_dar_alta`, que não é usado nas queries — ver [Correção](../D3/README.md#correção-à-entrega-2)). |
 | `views.sql` | 5 views. |
 | `queries.sql` | 20 queries (17 leituras, incluindo as 10 questões da Entrega 1; criação, alteração e eliminação). |
 | `testes_integridade.sql` | 21 operações inválidas que demonstram as restrições e os triggers. |

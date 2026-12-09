@@ -26,12 +26,12 @@ Organização de `final_project/`:
 
 | Pasta / ficheiros | Entrega |
 |---|---|
-| `requirement_analysis.docx`, `vet_clinic.drawio` | 1 — requisitos e modelo ER |
-| `schema.sql`, `data.sql`, `procedures.sql`, `views.sql`, `queries.sql`, `testes_integridade.sql` | 2 — PostgreSQL |
-| `mongo/` | 3 — MongoDB (modelo, migração, testes de consistência, CRUD, queries) |
-| `optimization | indexing/` | 4 — os ficheiros desta entrega |
+| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) |
+| `D2/` | 2 — PostgreSQL (`schema.sql`, `data.sql`, `procedures.sql`, `views.sql`, `queries.sql`, `testes_integridade.sql`) |
+| `D3/` | 3 — MongoDB (modelo, migração, testes de consistência, CRUD, queries) |
+| `D4/` | 4 — os ficheiros desta entrega |
 
-O `final_project/README.md` e o `final_project/mongo/README.md` descrevem as
+O `final_project/D2/README.md` e o `final_project/D3/README.md` descrevem as
 Entregas 2 e 3.
 
 ## Requisitos
@@ -48,7 +48,7 @@ PostgreSQL (`postgres` no Windows e no Linux; no macOS com Homebrew, a opção
 
 ## 1. Criar e povoar a base de dados PostgreSQL
 
-Na pasta `final_project/`:
+Na pasta `final_project/D2/`:
 
 ```bash
 createdb -U <utilizador> clinica_vet
@@ -77,13 +77,13 @@ termina com `ANALYZE` (ver a secção 1.1 do relatório).
 Na pasta `final_project/`:
 
 ```bash
-sh mongo/migrate/migrate.sh        # macOS / Linux
-mongo\migrate\migrate.bat          # Windows
+sh D3/migrate/migrate.sh        # macOS / Linux
+D3\migrate\migrate.bat          # Windows
 ```
 
 Resultado esperado: `50544 document(s) imported successfully` e, no fim,
 `Todos os testes iguais (18).` O script grava os documentos exportados em
-`mongo/migrate/episodios.json`, substituindo o ficheiro com os 144 episódios
+`D3/migrate/episodios.json`, substituindo o ficheiro com os 144 episódios
 da Entrega 3.
 
 ## 4. Baseline
@@ -136,7 +136,7 @@ Os comandos para remover os índices estão comentados no fim de
 
 ## Correções às entregas anteriores
 
-O `improvements.md` descreve as 7 correções às Entregas 1 a 3. Os ficheiros
+O `improvements.md` descreve as 10 correções às Entregas 1 a 3. Os ficheiros
 entregues antes não foram alterados; as versões corrigidas estão em
 `final_project/`. A Q05 corrigida é a usada nesta entrega (baseline,
 benchmarks e versão otimizada).

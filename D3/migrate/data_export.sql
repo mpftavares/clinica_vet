@@ -2,13 +2,13 @@
 -- IBD 2026/27 — Entrega 3 — Clínica Veterinária
 -- data_export.sql : exporta o registo clínico do PostgreSQL em JSON, com um
 --                   documento por episódio, na estrutura da coleção
---                   "episodios" (mongo/model.js).
+--                   "episodios" (D3/model.js).
 --
 -- Este ficheiro foi integralmente gerado pelo assistente de inteligência
 -- artificial Claude, da Anthropic.
 --
 -- Execução: normalmente através de migrate.sh (macOS/Linux) ou migrate.bat
--- (Windows), que recriam a coleção (mongo/model.js), correm este ficheiro e
+-- (Windows), que recriam a coleção (D3/model.js), correm este ficheiro e
 -- importam o resultado. Para o correr à mão (um documento JSON por linha):
 --     psql -q -At -v ON_ERROR_STOP=1 -d clinica_vet -f data_export.sql -o episodios.json
 --     mongoimport --uri "mongodb://localhost:27017/clinica_vet" -c episodios --file episodios.json

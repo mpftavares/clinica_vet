@@ -8,19 +8,19 @@ rem Este ficheiro foi integralmente gerado pelo assistente de inteligencia
 rem artificial Claude, da Anthropic.
 rem
 rem Execucao (Windows), a partir de qualquer pasta:
-rem     mongo\migrate\migrate.bat
+rem     D3\migrate\migrate.bat
 rem
 rem Requisitos: psql (PostgreSQL), mongosh e mongoimport (MongoDB Database
 rem Tools) no PATH; a base clinica_vet criada e populada (schema.sql, data.sql).
 rem
 rem Passos:
-rem   1. mongosh     corre mongo\model.js: apaga e recria a colecao episodios
+rem   1. mongosh     corre D3\model.js: apaga e recria a colecao episodios
 rem                  com o validador $jsonSchema (a migracao pode repetir-se).
 rem   2. psql        corre data_export.sql e grava episodios.json, com um
 rem                  documento JSON por episodio e por linha.
 rem   3. mongoimport importa episodios.json para a colecao episodios.
-rem   4. testes      corre mongo\tests\consistency.sql (PostgreSQL) e
-rem                  mongo\tests\consistency.js (MongoDB), que fazem as mesmas
+rem   4. testes      corre D3\tests\consistency.sql (PostgreSQL) e
+rem                  D3\tests\consistency.js (MongoDB), que fazem as mesmas
 rem                  contagens, e compara os dois resultados (fc); termina com
 rem                  erro se forem diferentes.
 rem
@@ -34,14 +34,14 @@ setlocal
 if "%PGDATABASE%"=="" set "PGDATABASE=clinica_vet"
 if "%MONGO_URI%"=="" set "MONGO_URI=mongodb://localhost:27017"
 
-rem Pasta deste script (mongo\migrate\), para os caminhos nao dependerem de onde
+rem Pasta deste script (D3\migrate\), para os caminhos nao dependerem de onde
 rem e executado.
 set "DIR=%~dp0"
 
 rem O psql escreve o ficheiro em UTF-8 (nomes com acentos).
 set "PGCLIENTENCODING=UTF8"
 
-echo 1/4 Criar a colecao episodios (mongo\model.js)
+echo 1/4 Criar a colecao episodios (D3\model.js)
 mongosh "%MONGO_URI%" --quiet --file "%DIR%..\model.js" || goto :erro
 
 echo 2/4 Exportar o PostgreSQL para episodios.json (data_export.sql)
@@ -51,7 +51,7 @@ psql -q -At -v ON_ERROR_STOP=1 -d "%PGDATABASE%" -f "%DIR%data_export.sql" -o "%
 echo 3/4 Importar episodios.json para o MongoDB (mongoimport)
 mongoimport --uri "%MONGO_URI%/clinica_vet" --collection episodios --file "%DIR%episodios.json" || goto :erro
 
-echo 4/4 Testes de consistencia (mongo\tests\consistency.sql e .js)
+echo 4/4 Testes de consistencia (D3\tests\consistency.sql e .js)
 rem Os resultados vao para ficheiros temporarios (%TEMP%), apagados no fim.
 set "PG_TXT=%TEMP%\consistency_pg.txt"
 set "MONGO_TXT=%TEMP%\consistency_mongo.txt"

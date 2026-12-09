@@ -8,19 +8,19 @@
 # artificial Claude, da Anthropic.
 #
 # Execução (macOS / Linux), a partir de qualquer pasta:
-#     sh mongo/migrate/migrate.sh
+#     sh D3/migrate/migrate.sh
 #
 # Requisitos: psql (PostgreSQL), mongosh e mongoimport (MongoDB Database
 # Tools) no PATH; a base clinica_vet criada e populada (schema.sql, data.sql).
 #
 # Passos:
-#   1. mongosh    corre mongo/model.js: apaga e recria a coleção episodios
+#   1. mongosh    corre D3/model.js: apaga e recria a coleção episodios
 #                 com o validador $jsonSchema (a migração pode repetir-se).
 #   2. psql       corre data_export.sql e grava episodios.json, com um
 #                 documento JSON por episódio e por linha.
 #   3. mongoimport importa episodios.json para a coleção episodios.
-#   4. testes     corre mongo/tests/consistency.sql (PostgreSQL) e
-#                 mongo/tests/consistency.js (MongoDB), que fazem as mesmas
+#   4. testes     corre D3/tests/consistency.sql (PostgreSQL) e
+#                 D3/tests/consistency.js (MongoDB), que fazem as mesmas
 #                 contagens, e compara-as linha a linha; termina com erro se
 #                 algum teste tiver valores diferentes.
 #
@@ -36,11 +36,11 @@ MONGO_URI="${MONGO_URI:-mongodb://localhost:27017}"
 # Termina no primeiro comando que falhar.
 set -e
 
-# Pasta deste script (mongo/migrate/), para os caminhos não dependerem de onde é
+# Pasta deste script (D3/migrate/), para os caminhos não dependerem de onde é
 # executado.
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
-echo "1/4 Criar a coleção episodios (mongo/model.js)"
+echo "1/4 Criar a coleção episodios (D3/model.js)"
 mongosh "$MONGO_URI" --quiet --file "$DIR/../model.js"
 
 echo "2/4 Exportar o PostgreSQL para episodios.json (data_export.sql)"
@@ -53,7 +53,7 @@ echo "3/4 Importar episodios.json para o MongoDB (mongoimport)"
 mongoimport --uri "$MONGO_URI/clinica_vet" --collection episodios \
             --file "$DIR/episodios.json"
 
-echo "4/4 Testes de consistência (mongo/tests/consistency.sql e .js)"
+echo "4/4 Testes de consistência (D3/tests/consistency.sql e .js)"
 # Os resultados vão para ficheiros temporários (mktemp), apagados no fim.
 PG_TXT="$(mktemp)"
 MONGO_TXT="$(mktemp)"
