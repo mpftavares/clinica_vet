@@ -16,9 +16,9 @@
 # Passos:
 #   1. mongosh    corre D3/model.js: apaga e recria a coleção episodios
 #                 com o validador $jsonSchema (a migração pode repetir-se).
-#   2. psql       corre data_export.sql e grava episodios.json, com um
+#   2. psql       corre data_export.sql e grava episodios.jsonl, com um
 #                 documento JSON por episódio e por linha.
-#   3. mongoimport importa episodios.json para a coleção episodios.
+#   3. mongoimport importa episodios.jsonl para a coleção episodios.
 #   4. testes     corre D3/tests/consistency.sql (PostgreSQL) e
 #                 D3/tests/consistency.js (MongoDB), que fazem as mesmas
 #                 contagens, e compara-as linha a linha; termina com erro se
@@ -29,7 +29,7 @@
 #                 PGUSER e PGPASSWORD, se estiverem definidas)
 #   MONGO_URI     servidor MongoDB
 #   EPISODIOS_JSON ficheiro onde é gravada a exportação (por omissão,
-#                 episodios.json nesta pasta)
+#                 episodios.jsonl nesta pasta)
 # =============================================================================
 
 PGDATABASE="${PGDATABASE:-clinica_vet}"
@@ -41,18 +41,18 @@ set -e
 # Pasta deste script (D3/migrate/), para os caminhos não dependerem de onde é
 # executado.
 DIR="$(cd "$(dirname "$0")" && pwd)"
-EPISODIOS_JSON="${EPISODIOS_JSON:-$DIR/episodios.json}"
+EPISODIOS_JSON="${EPISODIOS_JSON:-$DIR/episodios.jsonl}"
 
 echo "1/4 Criar a coleção episodios (D3/model.js)"
 mongosh "$MONGO_URI" --quiet --file "$DIR/../model.js"
 
-echo "2/4 Exportar o PostgreSQL para episodios.json (data_export.sql)"
+echo "2/4 Exportar o PostgreSQL para episodios.jsonl (data_export.sql)"
 # ON_ERROR_STOP=1: o psql termina com erro se alguma instrução SQL falhar.
 psql -q -At -v ON_ERROR_STOP=1 -d "$PGDATABASE" \
      -f "$DIR/data_export.sql" -o "$EPISODIOS_JSON"
 echo "    $(wc -l < "$EPISODIOS_JSON" | tr -d ' ') documentos exportados em $EPISODIOS_JSON"
 
-echo "3/4 Importar episodios.json para o MongoDB (mongoimport)"
+echo "3/4 Importar episodios.jsonl para o MongoDB (mongoimport)"
 mongoimport --uri "$MONGO_URI/clinica_vet" --collection episodios \
             --file "$EPISODIOS_JSON"
 

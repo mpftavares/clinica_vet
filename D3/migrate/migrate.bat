@@ -16,9 +16,9 @@ rem
 rem Passos:
 rem   1. mongosh     corre D3\model.js: apaga e recria a colecao episodios
 rem                  com o validador $jsonSchema (a migracao pode repetir-se).
-rem   2. psql        corre data_export.sql e grava episodios.json, com um
+rem   2. psql        corre data_export.sql e grava episodios.jsonl, com um
 rem                  documento JSON por episodio e por linha.
-rem   3. mongoimport importa episodios.json para a colecao episodios.
+rem   3. mongoimport importa episodios.jsonl para a colecao episodios.
 rem   4. testes      corre D3\tests\consistency.sql (PostgreSQL) e
 rem                  D3\tests\consistency.js (MongoDB), que fazem as mesmas
 rem                  contagens, e compara os dois resultados (fc); termina com
@@ -29,7 +29,7 @@ rem   PGDATABASE     base de dados PostgreSQL (o psql usa tambem PGHOST,
 rem                  PGPORT, PGUSER e PGPASSWORD, se estiverem definidas)
 rem   MONGO_URI      servidor MongoDB
 rem   EPISODIOS_JSON ficheiro onde e gravada a exportacao (por omissao,
-rem                  episodios.json nesta pasta)
+rem                  episodios.jsonl nesta pasta)
 rem ============================================================================
 
 setlocal
@@ -39,7 +39,7 @@ if "%MONGO_URI%"=="" set "MONGO_URI=mongodb://localhost:27017"
 rem Pasta deste script (D3\migrate\), para os caminhos nao dependerem de onde
 rem e executado.
 set "DIR=%~dp0"
-if "%EPISODIOS_JSON%"=="" set "EPISODIOS_JSON=%DIR%episodios.json"
+if "%EPISODIOS_JSON%"=="" set "EPISODIOS_JSON=%DIR%episodios.jsonl"
 
 rem O psql escreve o ficheiro em UTF-8 (nomes com acentos).
 set "PGCLIENTENCODING=UTF8"
@@ -47,11 +47,11 @@ set "PGCLIENTENCODING=UTF8"
 echo 1/4 Criar a colecao episodios (D3\model.js)
 mongosh "%MONGO_URI%" --quiet --file "%DIR%..\model.js" || goto :erro
 
-echo 2/4 Exportar o PostgreSQL para episodios.json (data_export.sql)
+echo 2/4 Exportar o PostgreSQL para episodios.jsonl (data_export.sql)
 rem ON_ERROR_STOP=1: o psql termina com erro se alguma instrucao SQL falhar.
 psql -q -At -v ON_ERROR_STOP=1 -d "%PGDATABASE%" -f "%DIR%data_export.sql" -o "%EPISODIOS_JSON%" || goto :erro
 
-echo 3/4 Importar episodios.json para o MongoDB (mongoimport)
+echo 3/4 Importar episodios.jsonl para o MongoDB (mongoimport)
 mongoimport --uri "%MONGO_URI%/clinica_vet" --collection episodios --file "%EPISODIOS_JSON%" || goto :erro
 
 echo 4/4 Testes de consistencia (D3\tests\consistency.sql e .js)

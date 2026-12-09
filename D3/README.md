@@ -16,7 +16,7 @@ procedimento continua definido em `procedures.sql`.
 | `D3/migrate/data_export.sql` | Exporta o registo clínico do PostgreSQL em JSON, um documento por episódio (`row_to_json`, `json_agg`). |
 | `D3/migrate/migrate.sh` | Migração completa em macOS/Linux (cria a coleção, exporta, importa e corre os testes de consistência). |
 | `D3/migrate/migrate.bat` | O mesmo para Windows. |
-| `D3/migrate/episodios.json` | Ficheiro gerado pela migração (um documento JSON por linha). |
+| `D3/migrate/episodios.jsonl` | Ficheiro gerado pela migração, no formato JSON Lines (um documento JSON por linha). |
 | `D3/tests/consistency.sql` | Testes de consistência do lado do PostgreSQL (18 contagens). |
 | `D3/tests/consistency.js` | As mesmas 18 contagens do lado do MongoDB. |
 | `D3/crud.js` | Criar, consultar, alterar e eliminar um episódio. |
@@ -57,8 +57,8 @@ O script executa 4 passos:
 
 1. `mongosh` corre `D3/model.js`: apaga e recria a coleção `episodios`
    com o validador (a migração pode repetir-se).
-2. `psql` corre `data_export.sql` e grava `episodios.json`.
-3. `mongoimport` importa `episodios.json` para a coleção.
+2. `psql` corre `data_export.sql` e grava `episodios.jsonl`.
+3. `mongoimport` importa `episodios.jsonl` para a coleção.
 4. Corre `consistency.sql` e `consistency.js` e compara os resultados; o
    script termina com erro se algum teste for diferente.
 
@@ -71,7 +71,7 @@ PGDATABASE=outra_base MONGO_URI=mongodb://outro_servidor:27017 sh D3/migrate/mig
 ```
 
 Por omissão, os documentos exportados são gravados em
-`D3/migrate/episodios.json`. A variável `EPISODIOS_JSON` permite indicar outro
+`D3/migrate/episodios.jsonl`. A variável `EPISODIOS_JSON` permite indicar outro
 ficheiro.
 
 Resultado esperado: `144 document(s) imported successfully. 0 document(s)

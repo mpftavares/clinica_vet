@@ -10,8 +10,8 @@
 -- Execução: normalmente através de migrate.sh (macOS/Linux) ou migrate.bat
 -- (Windows), que recriam a coleção (D3/model.js), correm este ficheiro e
 -- importam o resultado. Para o correr à mão (um documento JSON por linha):
---     psql -q -At -v ON_ERROR_STOP=1 -d clinica_vet -f data_export.sql -o episodios.json
---     mongoimport --uri "mongodb://localhost:27017/clinica_vet" -c episodios --file episodios.json
+--     psql -q -At -v ON_ERROR_STOP=1 -d clinica_vet -f data_export.sql -o episodios.jsonl
+--     mongoimport --uri "mongodb://localhost:27017/clinica_vet" -c episodios --file episodios.jsonl
 --
 -- DECISÕES DE IMPLEMENTAÇÃO
 -- -----------------------------------------------------------------------------
