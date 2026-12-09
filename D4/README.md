@@ -9,7 +9,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 
 | Ficheiro / pasta | Conteúdo |
 |---|---|
-| `report.md` | Relatório técnico: metodologia, baseline, seleção das queries, estratégia de indexação, resultados antes e depois por query e técnica, gráficos e trade-offs. |
+| `report.md`, `report.pdf` | Relatório técnico (a versão em PDF é gerada a partir do `report.md`): metodologia, baseline, seleção das queries, estratégia de indexação, resultados antes e depois por query e técnica, gráficos e trade-offs. |
 | `graficos/` | Gráficos comparativos usados no relatório. |
 | `benchmark_data.sql` | Aumenta o volume de dados do PostgreSQL (50 544 episódios, cerca de 516 mil registos). |
 | `baseline.sql`, `baseline.js` | Tempos das 12 queries da Entrega 3, sem índices novos, para escolher as queries a otimizar. |
@@ -146,13 +146,13 @@ benchmarks e versão otimizada).
 
 ## Uso de inteligência artificial
 
-Foram gerados pelo assistente de inteligência artificial Claude, da
-Anthropic, a pedido da autora: `benchmark_data.sql`, `baseline.sql`,
-`baseline.js`, `benchmarks.sql`, `benchmarks.js`, `run_benchmarks.py`, os
-gráficos e este README.
+Foram integralmente gerados pelo assistente de inteligência artificial
+Claude, da Anthropic, a pedido da autora: `benchmark_data.sql`,
+`baseline.sql`, `baseline.js`, `benchmarks.sql`, `benchmarks.js`,
+`run_benchmarks.py`, os gráficos, o relatório em PDF (`report.pdf`) e
+este README.
 
 Foram também escritos com o Claude, a partir das decisões da autora (queries a
 otimizar, índices a criar ou a descartar e correções a incluir):
-`optimization.sql`, `optimization.js`, `indexes.sql`, `indexes.js`,
-`improvements.md` e partes do relatório, que indica o que foi pedido ao
-Claude.
+`optimization.sql`, `optimization.js`, `indexes.sql`, `indexes.js` e
+`improvements.md`.

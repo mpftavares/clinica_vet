@@ -173,8 +173,14 @@ usada pelos técnicos de laboratório para saber que análises têm de processar
 
 Foram criados 10 índices, 5 em cada sistema, um por query selecionada
 (`indexes.sql` e `indexes.js`). Todos são B+-tree, o tipo por omissão nos dois
-sistemas. A utilização de cada índice está confirmada no plano de execução
-(coluna `scan_type` de `benchmarks.csv`).
+sistemas. A coluna `scan_type` de `benchmarks.csv` regista o tipo de leitura de
+cada query (por exemplo, leitura da tabela toda ou uso de um índice), mas não o
+nome do índice. Na maioria das queries, isso basta para confirmar que o índice
+novo foi usado: antes de o criar, a query lia a tabela toda; depois, passou a
+usar um índice e ficou muito mais rápida. A exceção é a Q14 no PostgreSQL: já
+existia um índice nas mesmas colunas, criado pela restrição `UNIQUE`, e o plano
+e o tempo ficaram iguais depois de criar o novo. Não é possível saber qual dos
+dois foi usado (ver 4.5).
 
 ### 4.1 Q02 — consultas por veterinário e por mês
 
@@ -242,16 +248,15 @@ documento, por isso não é preciso um segundo índice.
 ### 4.5 Q14 — análises pendentes
 
 **PostgreSQL: `idx_resultado_pedido_analise` em `resultado (id_pedido,
-id_analise)`, criado de propósito para mostrar que não ajuda.** O `NOT EXISTS`
-procura, para cada linha de pedido, um resultado com o mesmo pedido e a mesma
-análise: duas igualdades em duas colunas. Um B+-tree composto serve esta
-condição (no PostgreSQL, um índice hash só pode ter uma coluna), e as folhas
-ordenadas por `(id_pedido, id_analise)`, tal como a chave primária de
-`linha_pedido`, permitem comparar as duas tabelas já ordenadas (Merge Anti
-Join). Mas já existia um índice igual, criado pela restrição `UNIQUE
-(id_pedido, id_analise)` de `resultado`, e o `NOT EXISTS` tem de verificar
-todas as linhas de pedido de qualquer forma. Só guardar um estado «pendente» em
-cada linha de pedido evitaria ler as duas tabelas, mas duplicaria informação.
+id_analise)`.** O `NOT EXISTS` procura, para cada linha de pedido, um resultado
+com o mesmo pedido e a mesma análise: duas igualdades em duas colunas. Um
+B+-tree composto serve esta condição (no PostgreSQL, um índice hash só pode ter
+uma coluna), e as folhas ordenadas por `(id_pedido, id_analise)`, tal como a
+chave primária de `linha_pedido`, permitiriam ao otimizador comparar as duas
+tabelas já ordenadas, sem ordenar nenhuma delas. Já existia um índice igual,
+criado pela restrição `UNIQUE (id_pedido, id_analise)` de `resultado`, e o `NOT
+EXISTS` tem de verificar todas as linhas de pedido de qualquer forma, pelo que
+o `idx_resultado_pedido_analise` se torna redundante.
 
 **MongoDB: `idx_analises_resultado` em `{
 'pedidos.analises.resultado.id_resultado': 1 }`.** As análises sem resultado
