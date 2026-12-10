@@ -21,7 +21,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 | `episodios.jsonl` | Documentos migrados para o MongoDB a partir dos dados aumentados (50 544 episódios). |
 | `improvements.md` | Correções às Entregas 1, 2 e 3. |
 | `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
-| `video.mp4` | Demonstração (até 5 minutos). |
+| `video.qt` | Demonstração (até 5 minutos). |
 
 Organização de `final_project/`:
 
