@@ -152,7 +152,5 @@ Claude, da Anthropic, a pedido da autora: `benchmark_data.sql`,
 `run_benchmarks.py`, os gráficos, o relatório em PDF (`report.pdf`) e
 este README.
 
-Foram também escritos com o Claude, a partir das decisões da autora (queries a
-otimizar, índices a criar ou a descartar e correções a incluir):
-`optimization.sql`, `optimization.js`, `indexes.sql`, `indexes.js` e
-`improvements.md`.
+Todos os restantes ficheiros desta entrega foram validados e formatados 
+pelo Claude.
