@@ -12,10 +12,9 @@ Na raiz do arquivo:
 | Ficheiro / pasta | Conteúdo |
 |---|---|
 | `improvements.md` | Correções às Entregas 1, 2 e 3. |
-| `D4/` | Os ficheiros desta entrega (tabela seguinte). |
-| `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
+| `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. Os ficheiros desta entrega estão em `final_project/D4/` (tabela seguinte). |
 
-Na pasta `D4/`:
+Na pasta `final_project/D4/`:
 
 | Ficheiro / pasta | Conteúdo |
 |---|---|
@@ -71,7 +70,7 @@ Confirmar: `SELECT COUNT(*) FROM episodio;` deve devolver 144.
 
 ## 2. Aumentar o volume de dados
 
-Na pasta desta entrega:
+Na pasta `final_project/D4/`:
 
 ```bash
 psql -U <utilizador> -d clinica_vet -f benchmark_data.sql
