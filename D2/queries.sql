@@ -70,10 +70,13 @@ SELECT s.designacao AS servico, COUNT(*) AS n_atos
 -- Q05. Animais que, durante o internamento, tiveram observações com
 -- temperatura acima de 40 ºC, e análises pedidas nesses episódios.
 -- LEFT JOIN para listar também os episódios sem pedidos (análise a NULL).
+-- A temperatura máxima é a das observações feitas durante o internamento.
 SELECT DISTINCT an.id_animal, an.nome AS animal, an.especie, e.id_episodio,
        (SELECT MAX(o.temperatura)
           FROM observacao AS o
-         WHERE o.id_episodio = e.id_episodio) AS temp_maxima,
+         WHERE o.id_episodio = e.id_episodio
+           AND o.data_hora >= i.data_hora_inicio
+           AND (i.data_hora_fim IS NULL OR o.data_hora <= i.data_hora_fim)) AS temp_maxima,
        al.nome AS analise_pedida
   FROM internamento             AS i
   JOIN episodio                 AS e  ON i.id_episodio = e.id_episodio
@@ -152,6 +155,8 @@ SELECT especie,
 
 -- Q11. Histórico clínico de um animal, por ordem cronológica (RF04): atos
 -- clínicos, observações e resultados laboratoriais de todos os episódios.
+-- A descrição da observação junta todos os parâmetros registados (um CASE por
+-- parâmetro, porque cada um pode estar a NULL).
 SELECT e.id_episodio, a.data_hora, 'Ato clínico' AS tipo,
        s.designacao AS descricao, p.nome AS responsavel
   FROM episodio    AS e
@@ -161,8 +166,15 @@ SELECT e.id_episodio, a.data_hora, 'Ato clínico' AS tipo,
  WHERE e.id_animal = 1
 UNION ALL
 SELECT e.id_episodio, o.data_hora, 'Observação',
-       CASE WHEN o.temperatura IS NULL THEN o.notas
-            ELSE 'Temperatura ' || CAST(o.temperatura AS VARCHAR) || ' ºC' END,
+       CASE WHEN o.peso IS NULL THEN ''
+            ELSE 'Peso ' || CAST(o.peso AS VARCHAR) || ' kg; ' END ||
+       CASE WHEN o.temperatura IS NULL THEN ''
+            ELSE 'Temperatura ' || CAST(o.temperatura AS VARCHAR) || ' ºC; ' END ||
+       CASE WHEN o.freq_cardiaca IS NULL THEN ''
+            ELSE 'FC ' || CAST(o.freq_cardiaca AS VARCHAR) || ' bpm; ' END ||
+       CASE WHEN o.freq_respiratoria IS NULL THEN ''
+            ELSE 'FR ' || CAST(o.freq_respiratoria AS VARCHAR) || ' rpm; ' END ||
+       CASE WHEN o.notas IS NULL THEN '' ELSE o.notas END,
        p.nome
   FROM episodio   AS e
   JOIN observacao AS o ON o.id_episodio = e.id_episodio
@@ -240,11 +252,10 @@ SELECT pc.nome AS cliente, pc.telefone, pc.email,
  ORDER BY ultimo_episodio;
 
 -- Q18. CREATE — Registar uma marcação para um animal.
--- Os ids não são automáticos: o novo id é o maior existente mais um.
-INSERT INTO marcacao (id_marcacao, id_animal, id_veterinario, id_registo,
+-- O id é automático (SERIAL): não é indicado no INSERT.
+INSERT INTO marcacao (id_animal, id_veterinario, id_registo,
                       data_hora_inicio, data_hora_fim)
-SELECT (SELECT MAX(id_marcacao) + 1 FROM marcacao),
-       an.id_animal, 1, 15,
+SELECT an.id_animal, 1, 15,
        CURRENT_DATE + 30 + INTERVAL '8 hours',
        CURRENT_DATE + 30 + INTERVAL '8 hours 30 minutes'
   FROM animal AS an

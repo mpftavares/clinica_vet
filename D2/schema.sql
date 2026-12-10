@@ -5,6 +5,13 @@
 -- b) Entidade Ficheiro renomeada para Anexo.
 -- c) Relacionamento "autoriza" (Função — Serviço) renomeado para
 --    "pode_realizar", que deixa claro o sentido da relação.
+--
+-- ALTERAÇÕES FACE À ENTREGA 2 (feitas na Entrega 4; ver improvements.md)
+-- d) Ids automáticos (SERIAL) nas tabelas com chave primária própria.
+-- e) Triggers em internamento e pedido_laboratorial (RN22 e RN37).
+-- f) Trigger que impede alterar uma marcação que já tem consulta (RN15).
+-- g) Os resultados podem ser registados em episódios encerrados (exceção à
+--    RN22), para completar análises pedidas antes do encerramento.
 
 DROP VIEW IF EXISTS vw_clientes_animais;
 DROP VIEW IF EXISTS vw_agenda;
@@ -32,7 +39,7 @@ DROP TABLE IF EXISTS cliente;
 DROP TABLE IF EXISTS pessoa;
 
 CREATE TABLE pessoa (
-    id_pessoa   INT PRIMARY KEY,
+    id_pessoa   SERIAL PRIMARY KEY,
     nome        VARCHAR(100) NOT NULL,
     nif         VARCHAR(9)   NOT NULL UNIQUE,
     telefone    VARCHAR(20)  NOT NULL,
@@ -50,7 +57,7 @@ CREATE TABLE cliente (
 );
 
 CREATE TABLE funcao (
-    id_funcao   INT PRIMARY KEY,
+    id_funcao   SERIAL PRIMARY KEY,
     designacao  VARCHAR(30) NOT NULL UNIQUE
 );
 
@@ -69,7 +76,7 @@ CREATE TABLE veterinario (
 );
 
 CREATE TABLE servico (
-    id_servico  INT PRIMARY KEY,
+    id_servico  SERIAL PRIMARY KEY,
     designacao  VARCHAR(50) NOT NULL UNIQUE
 );
 
@@ -82,7 +89,7 @@ CREATE TABLE pode_realizar (
 );
 
 CREATE TABLE animal (
-    id_animal       INT PRIMARY KEY,
+    id_animal       SERIAL PRIMARY KEY,
     id_cliente      INT         NOT NULL,
     nome            VARCHAR(50) NOT NULL,
     especie         VARCHAR(30) NOT NULL,
@@ -98,7 +105,7 @@ CREATE TABLE animal (
 );
 
 CREATE TABLE marcacao (
-    id_marcacao      INT PRIMARY KEY,
+    id_marcacao      SERIAL PRIMARY KEY,
     id_animal        INT       NOT NULL,
     id_veterinario   INT       NOT NULL,
     id_registo       INT       NOT NULL,
@@ -111,7 +118,7 @@ CREATE TABLE marcacao (
 );
 
 CREATE TABLE episodio (
-    id_episodio      INT PRIMARY KEY,
+    id_episodio      SERIAL PRIMARY KEY,
     id_animal        INT       NOT NULL,
     data_hora_inicio TIMESTAMP NOT NULL,
     data_hora_fim    TIMESTAMP,
@@ -120,7 +127,7 @@ CREATE TABLE episodio (
 );
 
 CREATE TABLE internamento (
-    id_internamento  INT PRIMARY KEY,
+    id_internamento  SERIAL PRIMARY KEY,
     id_episodio      INT       NOT NULL UNIQUE,
     data_hora_inicio TIMESTAMP NOT NULL,
     data_hora_fim    TIMESTAMP,
@@ -129,7 +136,7 @@ CREATE TABLE internamento (
 );
 
 CREATE TABLE ato_clinico (
-    id_ato          INT PRIMARY KEY,
+    id_ato          SERIAL PRIMARY KEY,
     id_episodio     INT           NOT NULL,
     id_servico      INT           NOT NULL,
     id_colaborador  INT           NOT NULL,
@@ -146,7 +153,7 @@ CREATE TABLE ato_clinico (
 -- armazenado e os respetivos metadados (nome, tipo, tamanho), mantendo a base
 -- de dados leve.
 CREATE TABLE anexo (
-    id_anexo          INT PRIMARY KEY,
+    id_anexo          SERIAL PRIMARY KEY,
     id_ato            INT          NOT NULL,
     id_colaborador    INT          NOT NULL,
     nome              VARCHAR(255) NOT NULL,
@@ -161,7 +168,7 @@ CREATE TABLE anexo (
 );
 
 CREATE TABLE observacao (
-    id_observacao     INT PRIMARY KEY,
+    id_observacao     SERIAL PRIMARY KEY,
     id_episodio       INT           NOT NULL,
     id_colaborador    INT           NOT NULL,
     data_hora         TIMESTAMP     NOT NULL,
@@ -182,7 +189,7 @@ CREATE TABLE observacao (
 );
 
 CREATE TABLE analise (
-    id_analise     INT PRIMARY KEY,
+    id_analise     SERIAL PRIMARY KEY,
     nome           VARCHAR(100)  NOT NULL UNIQUE,
     unidade_medida VARCHAR(20)   NOT NULL,
     valor_ref_min  NUMERIC(10,3),
@@ -191,7 +198,7 @@ CREATE TABLE analise (
 );
 
 CREATE TABLE pedido_laboratorial (
-    id_pedido        INT PRIMARY KEY,
+    id_pedido        SERIAL PRIMARY KEY,
     id_episodio      INT           NOT NULL,
     id_veterinario   INT           NOT NULL,
     data_hora_pedido TIMESTAMP     NOT NULL,
@@ -209,7 +216,7 @@ CREATE TABLE linha_pedido (
 );
 
 CREATE TABLE resultado (
-    id_resultado          INT PRIMARY KEY,
+    id_resultado          SERIAL PRIMARY KEY,
     id_pedido             INT           NOT NULL,
     id_analise            INT           NOT NULL,
     id_colaborador        INT           NOT NULL,
@@ -318,6 +325,22 @@ CREATE TRIGGER t_marcacao_regras
     BEFORE INSERT OR UPDATE ON marcacao
     FOR EACH ROW EXECUTE FUNCTION trg_marcacao_regras();
 
+-- Trigger: garante que uma marcação que já originou uma consulta não é
+-- alterada (RN15). A eliminação já é impedida pela chave estrangeira de
+-- ato_clinico.
+CREATE OR REPLACE FUNCTION trg_marcacao_com_consulta() RETURNS trigger AS $$
+BEGIN
+    IF EXISTS (SELECT * FROM ato_clinico WHERE id_marcacao = OLD.id_marcacao) THEN
+        RAISE EXCEPTION 'A marcação % já tem uma consulta e não pode ser alterada', OLD.id_marcacao;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER t_marcacao_com_consulta
+    BEFORE UPDATE ON marcacao
+    FOR EACH ROW EXECUTE FUNCTION trg_marcacao_com_consulta();
+
 -- Trigger: garante que um animal não tem dois episódios abertos em simultâneo.
 CREATE OR REPLACE FUNCTION trg_episodio_aberto_unico() RETURNS trigger AS $$
 BEGIN
@@ -368,6 +391,40 @@ CREATE TRIGGER t_episodio_encerramento
     BEFORE UPDATE OF data_hora_fim ON episodio
     FOR EACH ROW EXECUTE FUNCTION trg_episodio_encerramento();
 
+-- Trigger: garante que o internamento é registado num episódio aberto (RN22)
+-- e que não começa antes do início do episódio (RN37).
+CREATE OR REPLACE FUNCTION trg_internamento_regras() RETURNS trigger AS $$
+DECLARE
+    v_ok BOOLEAN;
+BEGIN
+    IF OLD.id_internamento IS NULL THEN              -- inserção
+        SELECT fn_validar_episodio(NEW.id_episodio, NEW.data_hora_inicio) INTO v_ok;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER t_internamento_regras
+    BEFORE INSERT OR UPDATE ON internamento
+    FOR EACH ROW EXECUTE FUNCTION trg_internamento_regras();
+
+-- Trigger: garante que os pedidos laboratoriais são feitos em episódios
+-- abertos (RN22), não antes do início do episódio.
+CREATE OR REPLACE FUNCTION trg_pedido_regras() RETURNS trigger AS $$
+DECLARE
+    v_ok BOOLEAN;
+BEGIN
+    IF OLD.id_pedido IS NULL THEN                    -- inserção
+        SELECT fn_validar_episodio(NEW.id_episodio, NEW.data_hora_pedido) INTO v_ok;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER t_pedido_regras
+    BEFORE INSERT OR UPDATE ON pedido_laboratorial
+    FOR EACH ROW EXECUTE FUNCTION trg_pedido_regras();
+
 -- Trigger: garante que os atos clínicos são registados em episódios abertos,
 -- por colaboradores ativos cuja função está autorizada para o serviço, que as
 -- consultas são realizadas por veterinários e que a marcação associada, quando
@@ -381,7 +438,7 @@ BEGIN
     -- Numa inserção não existe linha antiga, por isso OLD.id_ato é NULL: a
     -- validação do episódio só é feita ao inserir, permitindo corrigir os
     -- registos de um episódio já encerrado. O mesmo critério é usado nos
-    -- triggers das observações, anexos e resultados.
+    -- triggers das observações, anexos, internamentos e pedidos laboratoriais.
     IF OLD.id_ato IS NULL THEN                       -- inserção
         SELECT fn_validar_episodio(NEW.id_episodio, NEW.data_hora) INTO v_ok;
     END IF;
@@ -464,22 +521,19 @@ CREATE TRIGGER t_anexo_regras
     BEFORE INSERT OR UPDATE ON anexo
     FOR EACH ROW EXECUTE FUNCTION trg_anexo_regras();
 
--- Trigger: garante que os resultados são registados em episódios abertos,
--- apenas por técnicos de laboratório ativos, e que a análise não é realizada
--- antes de ser pedida.
+-- Trigger: garante que os resultados são registados apenas por técnicos de
+-- laboratório ativos e que a análise não é realizada antes de ser pedida.
+-- Exceção à RN22: o resultado pode ser registado depois de o episódio estar
+-- encerrado, porque a análise foi pedida com o episódio aberto e o
+-- laboratório pode demorar mais do que o episódio.
 CREATE OR REPLACE FUNCTION trg_resultado_regras() RETURNS trigger AS $$
 DECLARE
-    v_ok        BOOLEAN;
     v_funcao    VARCHAR(30);
-    v_episodio  INT;
     v_data_ped  TIMESTAMP;
 BEGIN
-    SELECT id_episodio, data_hora_pedido INTO v_episodio, v_data_ped
+    SELECT data_hora_pedido INTO v_data_ped
       FROM pedido_laboratorial
      WHERE id_pedido = NEW.id_pedido;
-    IF OLD.id_resultado IS NULL THEN                 -- inserção
-        SELECT fn_validar_episodio(v_episodio, NEW.data_hora_realizacao) INTO v_ok;
-    END IF;
     SELECT fn_funcao_colaborador_ativo(NEW.id_colaborador) INTO v_funcao;
     IF v_funcao <> 'Técnico de laboratório' THEN
         RAISE EXCEPTION 'Só técnicos de laboratório registam resultados';

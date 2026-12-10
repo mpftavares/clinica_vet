@@ -177,3 +177,59 @@ ROLLBACK;
 BEGIN;
 DELETE FROM cliente WHERE id_pessoa = (SELECT MIN(id_cliente) FROM animal);
 ROLLBACK;
+
+-- -----------------------------------------------------------------------------
+-- Testes acrescentados na Entrega 4 (ver improvements.md)
+-- -----------------------------------------------------------------------------
+
+-- T22. RN22 — internamento num episódio encerrado.
+BEGIN;
+INSERT INTO internamento (id_episodio, data_hora_inicio)
+SELECT e.id_episodio, e.data_hora_fim
+  FROM episodio AS e
+ WHERE e.id_episodio = (SELECT MIN(e2.id_episodio) FROM episodio AS e2
+                         WHERE e2.data_hora_fim IS NOT NULL
+                           AND NOT EXISTS (SELECT * FROM internamento AS i
+                                            WHERE i.id_episodio = e2.id_episodio));
+ROLLBACK;
+
+-- T23. RN22 — pedido laboratorial num episódio encerrado.
+BEGIN;
+INSERT INTO pedido_laboratorial (id_episodio, id_veterinario, data_hora_pedido)
+SELECT e.id_episodio, 1, e.data_hora_fim
+  FROM episodio AS e WHERE e.id_episodio = 1;
+ROLLBACK;
+
+-- T24. RN37 — internamento com início anterior ao início do episódio.
+BEGIN;
+INSERT INTO internamento (id_episodio, data_hora_inicio)
+SELECT e.id_episodio, e.data_hora_inicio - INTERVAL '1 day'
+  FROM episodio AS e
+ WHERE e.id_episodio = (SELECT MAX(e2.id_episodio) FROM episodio AS e2
+                         WHERE e2.data_hora_fim IS NULL
+                           AND NOT EXISTS (SELECT * FROM internamento AS i
+                                            WHERE i.id_episodio = e2.id_episodio));
+ROLLBACK;
+
+-- T25. RN15 — alterar uma marcação que já originou uma consulta.
+BEGIN;
+UPDATE marcacao SET data_hora_inicio = data_hora_inicio + INTERVAL '1 day',
+                    data_hora_fim    = data_hora_fim    + INTERVAL '1 day'
+ WHERE id_marcacao = (SELECT MIN(id_marcacao) FROM ato_clinico);
+ROLLBACK;
+
+-- T26. Exceção à RN22 (operação válida, não deve dar erro): registar o
+-- resultado de uma análise pendente de um episódio já encerrado. O id do
+-- resultado não é indicado (SERIAL). O ROLLBACK desfaz a inserção.
+BEGIN;
+INSERT INTO resultado (id_pedido, id_analise, id_colaborador, valor_obtido, data_hora_realizacao)
+SELECT p.id_pedido, MIN(p.id_analise), 12, 1, CURRENT_TIMESTAMP
+  FROM vw_analises_pendentes AS p
+ WHERE p.id_pedido = (SELECT MIN(v.id_pedido)
+                        FROM vw_analises_pendentes AS v
+                        JOIN episodio AS e ON v.id_episodio = e.id_episodio
+                       WHERE e.data_hora_fim IS NOT NULL)
+ GROUP BY p.id_pedido;
+SELECT id_resultado, id_pedido, id_analise FROM resultado
+ WHERE id_resultado = (SELECT MAX(id_resultado) FROM resultado);
+ROLLBACK;

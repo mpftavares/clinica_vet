@@ -4,7 +4,8 @@
 --
 -- Execução (depois do schema.sql):  psql -d <base_de_dados> -f data.sql
 --
--- Os ids são indicados explicitamente, para as chaves estrangeiras.
+-- Os ids são indicados explicitamente, para as chaves estrangeiras; no fim,
+-- as sequências dos ids automáticos (SERIAL) são acertadas com setval.
 -- Os registos clínicos de cada episódio são inseridos com o episódio aberto e
 -- o episódio é encerrado no fim com UPDATE, para passar pelas validações dos
 -- triggers (episódio aberto, consulta obrigatória, alta do internamento).
@@ -2045,6 +2046,24 @@ INSERT INTO ato_clinico (id_ato, id_episodio, id_servico, id_colaborador, id_mar
 -- Desativações (depois de os registos associados existirem) --------------------
 UPDATE colaborador SET ativo = FALSE WHERE id_pessoa IN (19, 20);
 UPDATE cliente SET ativo = FALSE WHERE id_pessoa IN (31, 32, 33, 34);
+
+-- Ids automáticos (SERIAL) ------------------------------------------------------
+-- Os ids acima foram indicados explicitamente, por isso as sequências dos
+-- SERIAL não avançaram. setval coloca cada sequência no maior id existente,
+-- para que o próximo INSERT sem id receba o id seguinte.
+SELECT setval(pg_get_serial_sequence('pessoa', 'id_pessoa'), (SELECT MAX(id_pessoa) FROM pessoa));
+SELECT setval(pg_get_serial_sequence('funcao', 'id_funcao'), (SELECT MAX(id_funcao) FROM funcao));
+SELECT setval(pg_get_serial_sequence('servico', 'id_servico'), (SELECT MAX(id_servico) FROM servico));
+SELECT setval(pg_get_serial_sequence('animal', 'id_animal'), (SELECT MAX(id_animal) FROM animal));
+SELECT setval(pg_get_serial_sequence('marcacao', 'id_marcacao'), (SELECT MAX(id_marcacao) FROM marcacao));
+SELECT setval(pg_get_serial_sequence('episodio', 'id_episodio'), (SELECT MAX(id_episodio) FROM episodio));
+SELECT setval(pg_get_serial_sequence('internamento', 'id_internamento'), (SELECT MAX(id_internamento) FROM internamento));
+SELECT setval(pg_get_serial_sequence('ato_clinico', 'id_ato'), (SELECT MAX(id_ato) FROM ato_clinico));
+SELECT setval(pg_get_serial_sequence('anexo', 'id_anexo'), (SELECT MAX(id_anexo) FROM anexo));
+SELECT setval(pg_get_serial_sequence('observacao', 'id_observacao'), (SELECT MAX(id_observacao) FROM observacao));
+SELECT setval(pg_get_serial_sequence('analise', 'id_analise'), (SELECT MAX(id_analise) FROM analise));
+SELECT setval(pg_get_serial_sequence('pedido_laboratorial', 'id_pedido'), (SELECT MAX(id_pedido) FROM pedido_laboratorial));
+SELECT setval(pg_get_serial_sequence('resultado', 'id_resultado'), (SELECT MAX(id_resultado) FROM resultado));
 
 COMMIT;
 

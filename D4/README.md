@@ -140,9 +140,9 @@ Os comandos para remover os índices estão comentados no fim de
 ## Correções às entregas anteriores
 
 O `improvements.md` descreve as 10 correções às Entregas 1 a 3, agrupadas por
-entrega e por critério de avaliação. Os ficheiros entregues antes não foram
-alterados; as versões corrigidas estão em `final_project/`. A Q05 corrigida é a
-usada nesta entrega (baseline, benchmarks e versão otimizada).
+entrega e por critério de avaliação. As versões corrigidas estão em
+`final_project/`. A Q05 corrigida é a usada nesta entrega (baseline, benchmarks
+e versão otimizada).
 
 ## Uso de inteligência artificial
 

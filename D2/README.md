@@ -21,7 +21,7 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 | `procedures.sql` | 1 função (`fn_episodios_abertos`, usada na Q09) e 1 procedimento (`sp_dar_alta`, que não é usado nas queries — ver [Correção](../D3/README.md#correção-à-entrega-2)). |
 | `views.sql` | 5 views. |
 | `queries.sql` | 20 queries (17 leituras, incluindo as 10 questões da Entrega 1; criação, alteração e eliminação). |
-| `testes_integridade.sql` | 21 operações inválidas que demonstram as restrições e os triggers. |
+| `testes_integridade.sql` | 25 operações inválidas que demonstram as restrições e os triggers, e 1 operação válida (T26) que demonstra a exceção à RN22. |
 | `vet_clinic.drawio` | Diagrama ER (versão editável atualizada). |
 
 ### Requisitos

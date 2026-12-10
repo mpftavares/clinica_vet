@@ -93,15 +93,14 @@ db.episodios.aggregate([
 
 // Q05. Animais que, durante o internamento, tiveram observações com
 // temperatura acima de 40 ºC, e análises pedidas nesses episódios.
+// A temperatura máxima é a das observações feitas durante o internamento.
 db.episodios.aggregate([
 	{ $match: { internamento: { $exists: true } } },
-	{ $addFields: { temp_maxima: { $max: '$observacoes.temperatura' } } },
 	{ $unwind: { path: '$pedidos', preserveNullAndEmptyArrays: true } },
 	{ $unwind: { path: '$pedidos.analises', preserveNullAndEmptyArrays: true } },
 	{ $unwind: '$observacoes' },
 	{
 		$match: {
-			'observacoes.temperatura': { $gt: 40 },
 			$expr: {
 				$gte: ['$observacoes.data_hora', '$internamento.data_hora_inicio'],
 			},
@@ -122,11 +121,12 @@ db.episodios.aggregate([
 				animal: '$animal.nome',
 				especie: '$animal.especie',
 				id_episodio: '$_id',
-				temp_maxima: '$temp_maxima',
 				analise_pedida: '$pedidos.analises.nome',
 			},
+			temp_maxima: { $max: '$observacoes.temperatura' },
 		},
 	},
+	{ $match: { temp_maxima: { $gt: 40 } } },
 	{
 		$project: {
 			_id: 0,
@@ -134,7 +134,7 @@ db.episodios.aggregate([
 			animal: '$_id.animal',
 			especie: '$_id.especie',
 			id_episodio: '$_id.id_episodio',
-			temp_maxima: '$_id.temp_maxima',
+			temp_maxima: '$temp_maxima',
 			analise_pedida: '$_id.analise_pedida',
 		},
 	},
