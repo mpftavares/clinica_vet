@@ -278,17 +278,19 @@ média dessas 5. Cada query selecionada foi medida em quatro fases:
 - **After_Index_Only**: query original, com os índices novos;
 - **After_Full_Optimization**: query reescrita, com os índices novos.
 
-Os resultados completos estão em `benchmarks.csv`. Tempos em milissegundos.
+Os resultados completos estão em `benchmarks.csv`. Tempos em milissegundos;
+entre parênteses, o speedup ratio (quantas vezes a fase é mais rápida do que
+a Before_Optimization).
 
 ### 5.1 PostgreSQL
 
 | Query | Before | Só reescrita | Só índices | Reescrita + índices |
 |---|---:|---:|---:|---:|
-| Q02 | 20,58 | 12,34 | 3,10 | 1,73 |
-| Q05 | 23 953,44 | 37,02 | 40,51 | 34,64 |
-| Q06 | 61,85 | 13,39 | 27,03 | 7,89 |
-| Q10 | 3 431,10 | 13,31 | 6,06 | 6,30 |
-| Q14 | 6,46 | 6,02 | 6,16 | 6,14 |
+| Q02 | 20,58 | 12,34 (1,7×) | 3,10 (6,6×) | 1,73 (11,9×) |
+| Q05 | 23 953,44 | 37,02 (647×) | 40,51 (591×) | 34,64 (692×) |
+| Q06 | 61,85 | 13,39 (4,6×) | 27,03 (2,3×) | 7,89 (7,8×) |
+| Q10 | 3 431,10 | 13,31 (258×) | 6,06 (566×) | 6,30 (544×) |
+| Q14 | 6,46 | 6,02 (1,1×) | 6,16 (1,0×) | 6,14 (1,1×) |
 
 ![Tempos do PostgreSQL por fase](graficos/grafico_postgres_fases.png)
 
@@ -309,11 +311,11 @@ Blocos lidos antes e depois da otimização completa:
 
 | Query | Before | Só reescrita | Só índices | Reescrita + índices | Documentos examinados (final) |
 |---|---:|---:|---:|---:|---:|
-| Q02 | 61,40 | 34,80 | 61,20 | 16,00 | 5 134 |
-| Q05 | 168,20 | 82,40 | 165,40 | 73,40 | 12 636 |
-| Q06 | 68,20 | 30,40 | 65,00 | 7,40 | 922 |
-| Q10 | 17,40 | 18,00 | 8,80 | 9,00 | 871 |
-| Q14 | 51,00 | 18,60 | 50,40 | 19,20 | 34 406 |
+| Q02 | 61,40 | 34,80 (1,8×) | 61,20 (1,0×) | 16,00 (3,8×) | 5 134 |
+| Q05 | 168,20 | 82,40 (2,0×) | 165,40 (1,0×) | 73,40 (2,3×) | 12 636 |
+| Q06 | 68,20 | 30,40 (2,2×) | 65,00 (1,0×) | 7,40 (9,2×) | 922 |
+| Q10 | 17,40 | 18,00 (1,0×) | 8,80 (2,0×) | 9,00 (1,9×) | 871 |
+| Q14 | 51,00 | 18,60 (2,7×) | 50,40 (1,0×) | 19,20 (2,7×) | 34 406 |
 
 ![Tempos do MongoDB por fase](graficos/grafico_mongodb_fases.png)
 
