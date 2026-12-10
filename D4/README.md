@@ -27,7 +27,7 @@ Organização de `final_project/`:
 
 | Pasta / ficheiros | Entrega |
 |---|---|
-| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) e o relatório atualizado nesta entrega (`requirement_analysis_v2.pdf`, alterações 1 e 7 de `improvements.md`) |
+| `D1/` | 1 — requisitos e modelo ER (`requirement_analysis.docx`, `vet_clinic.drawio`) e o relatório atualizado nesta entrega (`requirement_analysis_v2.pdf`, alterações 1 e 2 de `improvements.md`) |
 | `D2/` | 2 — PostgreSQL (`schema.sql`, `data.sql`, `procedures.sql`, `views.sql`, `queries.sql`, `testes_integridade.sql`) |
 | `D3/` | 3 — MongoDB (modelo, migração, testes de consistência, CRUD, queries) |
 | `D4/` | 4 — os ficheiros desta entrega |
@@ -139,10 +139,10 @@ Os comandos para remover os índices estão comentados no fim de
 
 ## Correções às entregas anteriores
 
-O `improvements.md` descreve as 8 correções às Entregas 1 a 3. Os ficheiros
-entregues antes não foram alterados; as versões corrigidas estão em
-`final_project/`. A Q05 corrigida é a usada nesta entrega (baseline,
-benchmarks e versão otimizada).
+O `improvements.md` descreve as 10 correções às Entregas 1 a 3, agrupadas por
+entrega e por critério de avaliação. Os ficheiros entregues antes não foram
+alterados; as versões corrigidas estão em `final_project/`. A Q05 corrigida é a
+usada nesta entrega (baseline, benchmarks e versão otimizada).
 
 ## Uso de inteligência artificial
 
