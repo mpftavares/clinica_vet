@@ -7,6 +7,16 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 
 ## Conteúdo do arquivo
 
+Na raiz do arquivo:
+
+| Ficheiro / pasta | Conteúdo |
+|---|---|
+| `improvements.md` | Correções às Entregas 1, 2 e 3. |
+| `D4/` | Os ficheiros desta entrega (tabela seguinte). |
+| `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
+
+Na pasta `D4/`:
+
 | Ficheiro / pasta | Conteúdo |
 |---|---|
 | `report.md`, `report.pdf` | Relatório técnico (a versão em PDF é gerada a partir do `report.md`): metodologia, baseline, seleção das queries, estratégia de indexação, resultados antes e depois por query e técnica, gráficos e trade-offs. |
@@ -19,8 +29,6 @@ Autora: Mariana Tavares — Faculdade de Ciências da Universidade de Lisboa
 | `run_benchmarks.py` | Corre os benchmarks nos dois sistemas e grava `benchmarks.csv`. |
 | `benchmarks.csv` | Resultados dos benchmarks. |
 | `episodios.jsonl` | Documentos migrados para o MongoDB a partir dos dados aumentados (50 544 episódios). |
-| `improvements.md` | Correções às Entregas 1, 2 e 3. |
-| `final_project/` | Versão final de todo o projeto (Entregas 1 a 4), com as correções de `improvements.md`. |
 | `video.qt` | Demonstração (até 5 minutos). |
 
 Organização de `final_project/`:
